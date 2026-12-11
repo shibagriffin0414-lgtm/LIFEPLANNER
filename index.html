@@ -2,8 +2,11 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Kanso — Zen Bento Life Planner</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Griff" />
+  <title>Griff — Zen Bento Life Planner</title>
   
   <!-- Google Fonts: Plus Jakarta Sans & Inter for crisp geometric typography & tabular numerals -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -73,10 +76,32 @@
       font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       transition: background-color 0.25s ease, color 0.25s ease;
       -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: contain;
     }
 
-    body.dusk-mode #topHeader {
-      background-color: rgba(25, 27, 26, 0.9);
+    button, a, label, input, select, textarea {
+      touch-action: manipulation;
+    }
+
+    /* Prevent iOS Safari automatic zoom when tapping inputs on iPhone & iPad */
+    @media (max-width: 1024px) {
+      input, select, textarea {
+        font-size: 16px !important;
+      }
+    }
+
+    .pb-safe {
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    .pt-safe {
+      padding-top: env(safe-area-inset-top, 0px);
+    }
+
+    body.dusk-mode #topHeader,
+    body.dusk-mode #mobileBottomNav {
+      background-color: rgba(25, 27, 26, 0.92);
       border-color: #343936;
     }
 
@@ -175,11 +200,11 @@
 <body class="min-h-screen flex flex-col selection:bg-[#142E2B] selection:text-white">
 
   <!-- TOP NAVIGATION BAR -->
-  <header class="sticky top-0 z-30 backdrop-blur-md bg-[#EAE7E1]/90 border-b border-[#DFDCD5]/80 transition-colors" id="topHeader">
+  <header class="sticky top-0 z-30 backdrop-blur-md bg-[#EAE7E1]/90 border-b border-[#DFDCD5]/80 transition-colors pt-safe" id="topHeader">
     <div class="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
       
       <!-- Left: Minimalist Zen Stacked-Pebbles Logo -->
-      <button onclick="switchTab('Today')" class="flex items-center gap-2.5 shrink-0 group focus:outline-none" title="Return to Today Overview">
+      <button onclick="switchTab('Today')" class="flex items-center gap-2.5 shrink-0 group focus:outline-none min-h-[44px]" title="Return to Today Overview">
         <div class="w-9 h-9 rounded-full bg-[#F5F3EF] border border-[#DFDCD5] flex items-center justify-center group-hover:border-[#142E2B] transition-colors">
           <!-- Stacked Pebbles SVG -->
           <svg width="22" height="22" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -188,34 +213,34 @@
             <ellipse cx="14.2" cy="9.2" rx="4.2" ry="2.2" fill="#6E9388"/>
           </svg>
         </div>
-        <div class="hidden sm:flex flex-col text-left">
-          <span class="text-[15px] font-bold tracking-tight leading-none">Kanso</span>
+        <div class="flex flex-col text-left">
+          <span class="text-[16px] font-extrabold tracking-tight leading-none">Griff</span>
           <span class="text-[11px] text-[#78756E] font-medium mt-0.5" id="brandSubtitle">Life Planner</span>
         </div>
       </button>
 
-      <!-- Center: Centered Row of Pill-Shaped Navigation Tabs -->
-      <nav aria-label="Primary sections" class="flex items-center gap-1 overflow-x-auto no-scrollbar py-1.5 px-1.5 bg-[#F5F3EF]/85 border border-[#DFDCD5] rounded-full max-w-full" id="navTabsContainer">
+      <!-- Center: Desktop Pill Navigation Tabs (iPhone & iPad use bottom thumb-zone dock) -->
+      <nav aria-label="Primary sections" class="hidden lg:flex items-center gap-1 overflow-x-auto no-scrollbar py-1.5 px-1.5 bg-[#F5F3EF]/85 border border-[#DFDCD5] rounded-full max-w-full" id="navTabsContainer">
         <!-- Populated dynamically via JS -->
       </nav>
 
       <!-- Right: Utility Controls (EN, Light Mode Toggle, Synced Status) -->
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <button onclick="toggleLanguage()" id="langToggleBtn" class="px-2.5 py-1.5 rounded-full text-xs font-semibold bg-[#F5F3EF] border border-[#DFDCD5] text-[#1C1C1B] hover:border-[#142E2B] transition-colors" title="Toggle Interface Labels (EN / ES)">
+        <button onclick="toggleLanguage()" id="langToggleBtn" class="min-h-[38px] px-3 py-1.5 rounded-full text-xs font-semibold bg-[#F5F3EF] border border-[#DFDCD5] text-[#1C1C1B] hover:border-[#142E2B] transition-colors" title="Toggle Interface Labels (EN / ES)">
           EN
         </button>
 
-        <button onclick="toggleTheme()" id="themeToggleBtn" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-[#F5F3EF] border border-[#DFDCD5] text-[#1C1C1B] hover:border-[#142E2B] transition-colors" title="Switch Paper Theme">
+        <button onclick="toggleTheme()" id="themeToggleBtn" class="min-h-[38px] flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-[#F5F3EF] border border-[#DFDCD5] text-[#1C1C1B] hover:border-[#142E2B] transition-colors" title="Switch Paper Theme">
           <svg id="themeIconSun" class="w-3.5 h-3.5 text-[#142E2B]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
             <circle cx="12" cy="12" r="4"></circle>
             <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
           </svg>
-          <span id="themeLabel" class="hidden md:inline">Light</span>
+          <span id="themeLabel" class="hidden sm:inline">Light</span>
         </button>
 
-        <button onclick="openBackupModal()" id="syncStatusBtn" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-[#F5F3EF] border border-[#DFDCD5] text-[#142E2B] hover:bg-[#142E2B] hover:text-white transition-colors" title="Storage & Backup Status">
-          <span id="syncDot" class="w-2 h-2 rounded-full bg-[#2D5A52]"></span>
-          <span id="syncLabel">Synced</span>
+        <button onclick="openAccountModal()" id="syncStatusBtn" class="min-h-[38px] flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-[#F5F3EF] border border-[#DFDCD5] text-[#142E2B] hover:bg-[#142E2B] hover:text-white transition-colors" title="Account & Cross-Device Sync">
+          <span id="syncDot" class="w-2 h-2 rounded-full bg-[#D8B467]"></span>
+          <span id="syncLabel" class="max-w-[92px] sm:max-w-none truncate">Sign In to Sync</span>
         </button>
       </div>
 
@@ -223,73 +248,49 @@
   </header>
 
   <!-- MAIN CONTENT WORKSPACE -->
-  <main class="flex-1 max-w-[1380px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8" id="appMain">
+  <main class="flex-1 max-w-[1380px] w-full mx-auto px-3.5 sm:px-6 lg:px-8 pt-5 sm:pt-7 pb-28 lg:pb-8" id="appMain">
     <!-- Dynamic Active View Renders Here -->
   </main>
 
+  <!-- IPHONE & IPAD BOTTOM THUMB-ZONE NAVIGATION BAR -->
+  <nav id="mobileBottomNav" aria-label="Mobile and tablet navigation" class="lg:hidden fixed bottom-0 inset-x-0 z-40 backdrop-blur-lg bg-[#F5F3EF]/95 border-t border-[#DFDCD5] pb-safe shadow-lg">
+    <div id="mobileBottomNavInner" class="max-w-2xl mx-auto px-2 py-1.5 grid grid-cols-5 gap-1">
+      <!-- Populated dynamically via JS -->
+    </div>
+  </nav>
+
   <!-- FLOATING TOAST NOTIFICATION -->
-  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+  <div id="toastContainer" class="fixed bottom-24 lg:bottom-5 right-4 lg:right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
-  <!-- DATA BACKUP / SYNC STATUS MODAL -->
-  <div id="backupModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/30 backdrop-blur-xs p-4">
-    <div class="bento-card max-w-md w-full p-6 shadow-xl">
-      <div class="flex items-center justify-between mb-4">
-        <div class="flex items-center gap-2.5">
-          <div class="w-8 h-8 rounded-full bg-[#142E2B] text-white flex items-center justify-center">
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-              <path d="M20 6L9 17l-5-5"></path>
-            </svg>
-          </div>
-          <div>
-            <h3 class="text-base font-bold">Planner Sync & Backup</h3>
-            <p class="text-xs text-[#78756E]" id="syncDetailText">All changes are automatically saved</p>
-          </div>
-        </div>
-        <button onclick="closeBackupModal()" class="w-8 h-8 rounded-full hover:bg-[#EAE7E1] flex items-center justify-center text-[#78756E]">
-          ✕
-        </button>
-      </div>
-
-      <p class="text-xs text-[#78756E] leading-relaxed mb-4">
-        Every task, schedule block, habit, event, lesson check, and expense you add is saved automatically. You can also export a portable JSON snapshot of your planner or restore one anytime.
-      </p>
-
-      <div class="flex flex-col sm:flex-row gap-2.5 mb-3">
-        <button onclick="exportPlannerJSON()" class="flex-1 py-2.5 px-4 rounded-full bg-[#142E2B] hover:bg-[#183632] text-white text-xs font-semibold transition-colors">
-          Export Snapshot (.json)
-        </button>
-        <label class="flex-1 py-2.5 px-4 rounded-full bg-[#EAE7E1] hover:bg-[#DFDCD5] text-[#1C1C1B] text-xs font-semibold text-center cursor-pointer transition-colors">
-          Import Snapshot
-          <input type="file" accept=".json" onchange="importPlannerJSON(event)" class="hidden" />
-        </label>
-      </div>
-
-      <div class="pt-3 border-t border-[#DFDCD5] flex items-center justify-between">
-        <span class="text-[11px] text-[#78756E]">Need a fresh start?</span>
-        <button onclick="resetDemoData()" class="text-[11px] font-semibold text-[#D9825B] hover:underline">
-          Restore Default Template
-        </button>
-      </div>
+  <!-- ACCOUNT & CROSS-DEVICE SYNC MODAL -->
+  <div id="backupModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/35 backdrop-blur-xs p-4">
+    <div id="accountModalBody" class="bento-card max-w-md w-full p-6 shadow-2xl max-h-[92vh] overflow-y-auto">
+      <!-- Populated dynamically via renderAccountModal() -->
     </div>
   </div>
 
   <!-- APPLICATION SCRIPT -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import {
+      getAuth,
+      signInAnonymously,
+      signInWithCustomToken,
+      createUserWithEmailAndPassword,
+      signInWithEmailAndPassword,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     // =========================================================================
     // 1. DEFAULT SEED DATA
     // =========================================================================
-    const LOCAL_STORAGE_KEY = 'kanso_zen_planner_v2';
-
     const DEFAULT_STATE = {
       activeTab: 'Today',
       selectedDayIndex: 4, // Friday (0=Mon .. 6=Sun)
       language: 'EN',
       darkMode: false,
-      dailyIntention: 'Move deliberately, protect deep focus, and close the day calmly.',
+      dailyIntention: '',
 
       // 7-Day Week Strip (Mon-Sun)
       weekDays: [
@@ -298,9 +299,9 @@
           dateNum: '7',
           dateKey: '2026-12-07',
           fullDate: 'Monday, December 7, 2026',
-          water: 7,
-          mood: 'Focused',
-          energy: 'High',
+          water: 0,
+          mood: 'Calm',
+          energy: 'Steady',
           schedule: []
         },
         {
@@ -308,7 +309,7 @@
           dateNum: '8',
           dateKey: '2026-12-08',
           fullDate: 'Tuesday, December 8, 2026',
-          water: 8,
+          water: 0,
           mood: 'Calm',
           energy: 'Steady',
           schedule: []
@@ -318,9 +319,9 @@
           dateNum: '9',
           dateKey: '2026-12-09',
           fullDate: 'Wednesday, December 9, 2026',
-          water: 6,
-          mood: 'Focused',
-          energy: 'High',
+          water: 0,
+          mood: 'Calm',
+          energy: 'Steady',
           schedule: []
         },
         {
@@ -328,8 +329,8 @@
           dateNum: '10',
           dateKey: '2026-12-10',
           fullDate: 'Thursday, December 10, 2026',
-          water: 7,
-          mood: 'Grateful',
+          water: 0,
+          mood: 'Calm',
           energy: 'Steady',
           schedule: []
         },
@@ -338,9 +339,9 @@
           dateNum: '11',
           dateKey: '2026-12-11',
           fullDate: 'Friday, December 11, 2026',
-          water: 6,
-          mood: 'Focused',
-          energy: 'High',
+          water: 0,
+          mood: 'Calm',
+          energy: 'Steady',
           schedule: []
         },
         {
@@ -348,9 +349,9 @@
           dateNum: '12',
           dateKey: '2026-12-12',
           fullDate: 'Saturday, December 12, 2026',
-          water: 5,
+          water: 0,
           mood: 'Calm',
-          energy: 'Restorative',
+          energy: 'Steady',
           schedule: []
         },
         {
@@ -358,37 +359,20 @@
           dateNum: '13',
           dateKey: '2026-12-13',
           fullDate: 'Sunday, December 13, 2026',
-          water: 4,
+          water: 0,
           mood: 'Calm',
-          energy: 'Restorative',
+          energy: 'Steady',
           schedule: []
         }
       ],
 
       // Weekly Habits (7-dot Mon-Sun streaks)
-      habits: [
-        { id: 'h1', name: 'Morning sunlight (15m)', streak: [true, true, true, true, true, false, false] },
-        { id: 'h2', name: '90m distraction-free deep work', streak: [true, true, true, true, true, false, false] },
-        { id: 'h3', name: 'No screens after 9:30 PM', streak: [true, false, true, true, false, false, false] },
-        { id: 'h4', name: '10,000 daily steps', streak: [true, true, false, true, true, false, false] }
-      ],
+      habits: [],
 
       // Work View Tasks
-      workTasks: [
-        { id: 'wt1', title: 'Ship interactive dashboard prototype', time: '09:30', priority: 'High', done: true },
-        { id: 'wt2', title: 'Prepare executive summary deck', time: '11:30', priority: 'High', done: true },
-        { id: 'wt3', title: 'Send vendor invoice approvals', time: '14:00', priority: 'Medium', done: true },
-        { id: 'wt4', title: 'Organize Notion & Figma asset archive', time: '16:30', priority: 'Low', done: false }
-      ],
-      carriedOverTasks: [
-        { id: 'co1', title: 'Audit Q1 software subscriptions', fromDay: 'Thu', priority: 'Medium', done: false },
-        { id: 'co2', title: 'Reply to studio partnership inquiry', fromDay: 'Wed', priority: 'Low', done: false }
-      ],
-      next7DaysTasks: [
-        { id: 'n71', title: 'Monthly strategy sync with design lead', dayLabel: 'Mon, Dec 14', priority: 'High' },
-        { id: 'n72', title: 'Publish annual reflection essay', dayLabel: 'Wed, Dec 16', priority: 'Medium' },
-        { id: 'n73', title: 'Quarterly tax estimate transfer', dayLabel: 'Fri, Dec 18', priority: 'High' }
-      ],
+      workTasks: [],
+      carriedOverTasks: [],
+      next7DaysTasks: [],
 
       // Calendar View State (December 2026)
       calendarMonth: 11,
@@ -405,15 +389,8 @@
       timetableMonthFilter: 'all', // 'all' | '2026-12' | '2027-01' | '2027-02' | '2027-03' | '2027-04' | '2027-05' | '2027-06'
       block2Elective: { subject: 'Block 2 Elective Subjects', teacher: 'Subject Teachers' },
       block3Elective: { subject: 'Block 3 Elective Subjects', teacher: 'Subject Teachers' },
-      lessonChecks: {
-        '2026-12-11_1': true,
-        '2026-12-11_2': true,
-        '2026-12-11_3': true
-      },
-      lessonNotes: {
-        '2026-12-11_2': 'Bring Chinese composition draft',
-        '2026-12-11_5': 'Chapter 6 quadratic graphs worksheet'
-      },
+      lessonChecks: {},
+      lessonNotes: {},
       timetableCustomCells: {},
 
       // Calendar Categories (including Work, Fitness, Self-care, Money + Custom Categories)
@@ -433,239 +410,38 @@
       ],
 
       // Calendar Events (Synced with Today View)
-      calendarEvents: [
-        {
-          id: 'ce_1',
-          calendarId: 'cal_work',
-          title: 'Product Milestone Review',
-          location: 'Studio Room B',
-          url: 'https://meet.example.com/milestone',
-          notes: 'Review Q4 bento architecture and design tokens.',
-          startTime: '2026-12-11T09:00:00',
-          endTime: '2026-12-11T10:30:00',
-          isAllDay: false,
-          travelTimeMinutes: 15,
-          recurrenceRule: 'none',
-          alertOffsets: [15],
-          invitees: [{ email: 'alex@studio.design', status: 'accepted' }],
-          isReminder: false,
-          isCompleted: true
-        },
-        {
-          id: 'ce_2',
-          calendarId: 'cal_tutorial',
-          title: 'Advanced TypeScript & UI Patterns',
-          location: 'Online Workshop',
-          url: '',
-          notes: 'Interactive live coding tutorial.',
-          startTime: '2026-12-11T11:00:00',
-          endTime: '2026-12-11T12:15:00',
-          isAllDay: false,
-          travelTimeMinutes: 0,
-          recurrenceRule: 'none',
-          alertOffsets: [10],
-          invitees: [],
-          isReminder: false,
-          isCompleted: true
-        },
-        {
-          id: 'ce_3',
-          calendarId: 'cal_archery',
-          title: 'Indoor Recurve Range Practice',
-          location: 'Westside Archery Club',
-          url: '',
-          notes: '70m form tuning and grouping drills.',
-          startTime: '2026-12-11T16:00:00',
-          endTime: '2026-12-11T17:30:00',
-          isAllDay: false,
-          travelTimeMinutes: 20,
-          recurrenceRule: 'weekly',
-          alertOffsets: [30],
-          invitees: [],
-          isReminder: false,
-          isCompleted: true
-        },
-        {
-          id: 'ce_4',
-          calendarId: 'cal_selfcare',
-          title: 'Evening Sauna & Screen-Free Reading',
-          location: 'Bathhouse Spa',
-          url: '',
-          notes: 'Leave phone in locker.',
-          startTime: '2026-12-11T18:30:00',
-          endTime: '2026-12-11T20:00:00',
-          isAllDay: false,
-          travelTimeMinutes: 15,
-          recurrenceRule: 'none',
-          alertOffsets: [15],
-          invitees: [],
-          isReminder: false,
-          isCompleted: false
-        },
-        {
-          id: 'ce_5',
-          calendarId: 'cal_holidays',
-          title: 'Winter Studio Check-In',
-          location: '',
-          url: '',
-          notes: 'Seasonal reflection note.',
-          startTime: '2026-12-11T00:00:00',
-          endTime: '2026-12-11T23:59:00',
-          isAllDay: true,
-          travelTimeMinutes: 0,
-          recurrenceRule: 'none',
-          alertOffsets: [],
-          invitees: [],
-          isReminder: false,
-          isCompleted: true
-        },
-        {
-          id: 'ce_6',
-          calendarId: 'cal_fitness',
-          title: 'Tempo Run & Mobility',
-          location: 'Hudson River Greenway',
-          url: '',
-          notes: '5km steady pace.',
-          startTime: '2026-12-08T07:30:00',
-          endTime: '2026-12-08T08:45:00',
-          isAllDay: false,
-          travelTimeMinutes: 0,
-          recurrenceRule: 'none',
-          alertOffsets: [15],
-          invitees: [],
-          isReminder: false,
-          isCompleted: true
-        },
-        {
-          id: 'ce_7',
-          calendarId: 'cal_exam',
-          title: 'Systems Architecture Examination',
-          location: 'Hall 3B',
-          url: '',
-          notes: 'Bring student ID and graph notebook.',
-          startTime: '2026-12-09T10:00:00',
-          endTime: '2026-12-09T12:00:00',
-          isAllDay: false,
-          travelTimeMinutes: 25,
-          recurrenceRule: 'none',
-          alertOffsets: [60],
-          invitees: [],
-          isReminder: false,
-          isCompleted: true
-        },
-        {
-          id: 'ce_8',
-          calendarId: 'cal_school',
-          title: 'Winter Design Showcase Assembly',
-          location: 'Main Auditorium',
-          url: '',
-          notes: 'Faculty & student presentations.',
-          startTime: '2026-12-10T13:00:00',
-          endTime: '2026-12-10T15:00:00',
-          isAllDay: false,
-          travelTimeMinutes: 10,
-          recurrenceRule: 'none',
-          alertOffsets: [15],
-          invitees: [],
-          isReminder: false,
-          isCompleted: true
-        },
-        {
-          id: 'ce_9',
-          calendarId: 'cal_events',
-          title: 'Park Walk with Mochi',
-          location: 'Clove Lakes Park',
-          url: '',
-          notes: 'Bring treats and long lead.',
-          startTime: '2026-12-12T10:00:00',
-          endTime: '2026-12-12T11:30:00',
-          isAllDay: false,
-          travelTimeMinutes: 10,
-          recurrenceRule: 'none',
-          alertOffsets: [15],
-          invitees: [],
-          isReminder: false,
-          isCompleted: false
-        },
-        {
-          id: 'ce_10',
-          calendarId: 'cal_comp',
-          title: 'Regional Winter Archery Qualifier',
-          location: 'Metro Sports Arena',
-          url: '',
-          notes: 'Check-in at 8:15 AM sharp.',
-          startTime: '2026-12-13T09:00:00',
-          endTime: '2026-12-13T13:00:00',
-          isAllDay: false,
-          travelTimeMinutes: 30,
-          recurrenceRule: 'none',
-          alertOffsets: [60],
-          invitees: [{ email: 'coach@archeryclub.org', status: 'accepted' }],
-          isReminder: false,
-          isCompleted: false
-        },
-        {
-          id: 'ce_11',
-          calendarId: 'cal_money',
-          title: 'Review Quarterly Tax & Savings Transfer',
-          location: '',
-          url: '',
-          notes: 'Confirm automated transfer to high-yield reserve.',
-          startTime: '2026-12-10T09:00:00',
-          endTime: '2026-12-10T09:45:00',
-          isAllDay: false,
-          travelTimeMinutes: 0,
-          recurrenceRule: 'none',
-          alertOffsets: [15],
-          invitees: [],
-          isReminder: true,
-          isCompleted: true
-        },
-        {
-          id: 'ce_12',
-          calendarId: 'cal_travel',
-          title: 'Weekend Cabin Retreat Escape',
-          location: 'Catskill Mountains, NY',
-          url: '',
-          notes: 'Pack wool layers and pour-over coffee kit.',
-          startTime: '2026-12-19T00:00:00',
-          endTime: '2026-12-20T23:59:00',
-          isAllDay: true,
-          travelTimeMinutes: 0,
-          recurrenceRule: 'none',
-          alertOffsets: [],
-          invitees: [{ email: 'maya@studio.design', status: 'accepted' }],
-          isReminder: false,
-          isCompleted: false
-        }
-      ],
+      calendarEvents: [],
+
       // Money View State (Weekly Budget & Spending Tracker)
       money: {
-        weeklyBudget: 450,
+        weeklyBudget: 0,
         reportEmail: '',
         weekLabel: 'Dec 7 – Dec 13, 2026',
-        expenses: [
-          { id: 'ex1', title: 'Metro Pass & Regional Train', amount: 34, category: 'Transport', date: 'Mon, Dec 7' },
-          { id: 'ex2', title: 'Grain Bowl & Miso Soup', amount: 16, category: 'Lunch', date: 'Tue, Dec 8' },
-          { id: 'ex3', title: 'Fresh Produce & Pantry Stock', amount: 68, category: 'Groceries', date: 'Wed, Dec 9' },
-          { id: 'ex4', title: 'Matcha Latte & Sparkling Water', amount: 11, category: 'Drinks', date: 'Thu, Dec 10' },
-          { id: 'ex5', title: 'Bistro Ramen Dinner', amount: 28, category: 'Dinner', date: 'Fri, Dec 11' }
-        ],
-        bills: [
-          { id: 'mb1', name: 'Fiber Internet & Mobile Split', amount: 35, dueDate: 'Wed', paid: true },
-          { id: 'mb2', name: 'Clean Energy Weekly Share', amount: 22, dueDate: 'Fri', paid: false },
-          { id: 'mb3', name: 'Archery Range & Sauna Pass', amount: 45, dueDate: 'Sun', paid: false }
-        ],
-        income: [
-          { id: 'in1', source: 'Weekly Design Retainer', amount: 1050, date: 'Mon, Dec 7' },
-          { id: 'in2', source: 'UI Architecture Workshop', amount: 240, date: 'Thu, Dec 10' }
-        ]
+        expenses: [],
+        bills: [],
+        income: []
       }
     };
 
     // =========================================================================
-    // 2. STATE & PERSISTENCE ENGINE
+    // 2. CORE UTILITIES, STATE & CROSS-DEVICE CLOUD PERSISTENCE ENGINE
     // =========================================================================
+    const LOCAL_STORAGE_KEY = 'griff_zen_planner_state_v1';
+    const ACCOUNT_PREF_KEY = 'griff_zen_planner_account_v1';
+
+    function generateId(prefix = 'id') {
+      return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+    }
+
+    function escapeHTML(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
     function cloneDefaultState() {
       return JSON.parse(JSON.stringify(DEFAULT_STATE));
     }
@@ -710,53 +486,54 @@
       return state;
     }
 
-    function loadInitialState() {
-      try {
-        const saved = localStorage.getItem(LOCAL_STORAGE_KEY);
-        if (saved) {
-          const parsed = JSON.parse(saved);
-          const merged = { ...cloneDefaultState(), ...parsed };
-          const validTabs = ['Today', 'Work', 'Calendar', 'School Timetable', 'Money'];
-          if (!validTabs.includes(merged.activeTab)) {
-            merged.activeTab = 'Today';
-          }
-          if (!Array.isArray(merged.calendars) || merged.calendars.length === 0) {
-            merged.calendars = cloneDefaultState().calendars;
-          }
-          if (Array.isArray(merged.calendarEvents) && merged.calendarEvents.some(ev => !ev.startTime)) {
-            merged.calendarEvents = cloneDefaultState().calendarEvents;
-          }
-          if (!merged.lessonChecks || typeof merged.lessonChecks !== 'object') {
-            merged.lessonChecks = {};
-          }
-          if (!merged.lessonNotes || typeof merged.lessonNotes !== 'object') {
-            merged.lessonNotes = {};
-          }
-          if (!merged.timetableCustomCells || typeof merged.timetableCustomCells !== 'object') {
-            merged.timetableCustomCells = {};
-          }
-          if (!merged.money || typeof merged.money !== 'object') {
-            merged.money = cloneDefaultState().money;
-          } else {
-            if (typeof merged.money.weeklyBudget !== 'number') {
-              merged.money.weeklyBudget = 450;
-            }
-            if (typeof merged.money.reportEmail !== 'string') {
-              merged.money.reportEmail = '';
-            }
-            if (!merged.money.weekLabel) {
-              merged.money.weekLabel = 'Dec 7 – Dec 13, 2026';
-            }
-          }
-          return migrateLegacyScheduleToCalendar(merged);
-        }
-      } catch (e) {
-        console.warn('Local storage unavailable, using default state:', e);
+    function normalizePlannerState(rawObj) {
+      const merged = { ...cloneDefaultState(), ...(rawObj || {}) };
+      const validTabs = ['Today', 'Work', 'Calendar', 'School Timetable', 'Money'];
+      if (!validTabs.includes(merged.activeTab)) {
+        merged.activeTab = 'Today';
       }
-      return cloneDefaultState();
+      if (!Array.isArray(merged.calendars) || merged.calendars.length === 0) {
+        merged.calendars = cloneDefaultState().calendars;
+      }
+      if (Array.isArray(merged.calendarEvents) && merged.calendarEvents.some(ev => !ev.startTime)) {
+        merged.calendarEvents = cloneDefaultState().calendarEvents;
+      }
+      if (!merged.lessonChecks || typeof merged.lessonChecks !== 'object') {
+        merged.lessonChecks = {};
+      }
+      if (!merged.lessonNotes || typeof merged.lessonNotes !== 'object') {
+        merged.lessonNotes = {};
+      }
+      if (!merged.timetableCustomCells || typeof merged.timetableCustomCells !== 'object') {
+        merged.timetableCustomCells = {};
+      }
+      if (!merged.money || typeof merged.money !== 'object') {
+        merged.money = cloneDefaultState().money;
+      } else {
+        if (typeof merged.money.weeklyBudget !== 'number') {
+          merged.money.weeklyBudget = 0;
+        }
+        if (typeof merged.money.reportEmail !== 'string') {
+          merged.money.reportEmail = '';
+        }
+        if (!merged.money.weekLabel) {
+          merged.money.weekLabel = 'Dec 7 – Dec 13, 2026';
+        }
+      }
+      return migrateLegacyScheduleToCalendar(merged);
     }
 
-    let appState = loadInitialState();
+    let appState = cloneDefaultState();
+
+    // Load any cached local state immediately before cloud attaches
+    try {
+      const cachedRaw = localStorage.getItem(LOCAL_STORAGE_KEY);
+      if (cachedRaw) {
+        appState = normalizePlannerState(JSON.parse(cachedRaw));
+      }
+    } catch (err) {
+      // Ignore storage access restrictions
+    }
 
     // Form UI temporary states
     let selectedWorkPriority = 'High';
@@ -779,190 +556,463 @@
     let calDragState = null;
     let savedCalScrollTop = 7 * 54;
 
-    // Optional Firebase Cloud Sync
+    // Account & Cloud Sync State
+    let auth = null;
     let db = null;
     let currentUser = null;
+    let activeSyncSubscription = null;
     let isRemoteSyncing = false;
-    const appId = typeof __app_id !== 'undefined' ? __app_id : 'kanso-zen-planner';
+    let accountProfile = null; // { mode: 'email' | 'sync_code', label: string, syncKey?: string }
+    let accountModalState = {
+      method: 'email', // 'email' | 'sync_code'
+      authMode: 'signin', // 'signin' | 'signup'
+      mergeLocalChanges: true,
+      loading: false,
+      error: ''
+    };
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'griff-zen-planner';
 
-    function updateSyncUI(label, detail, isPending = false) {
-      const lbl = document.getElementById('syncLabel');
-      const dot = document.getElementById('syncDot');
-      const det = document.getElementById('syncDetailText');
-      if (lbl) lbl.textContent = label;
-      if (det) det.textContent = detail;
-      if (dot) {
-        dot.className = isPending
-          ? 'w-2 h-2 rounded-full bg-[#D8B467] animate-pulse'
-          : 'w-2 h-2 rounded-full bg-[#2D5A52]';
+    function updateSyncStatusUI() {
+      const dotEl = document.getElementById('syncDot');
+      const labelEl = document.getElementById('syncLabel');
+      if (!dotEl || !labelEl) return;
+
+      if (accountProfile && currentUser) {
+        dotEl.className = 'w-2 h-2 rounded-full bg-[#6E9388]';
+        labelEl.textContent = accountProfile.label;
+      } else if (currentUser && !currentUser.isAnonymous && currentUser.email) {
+        dotEl.className = 'w-2 h-2 rounded-full bg-[#6E9388]';
+        labelEl.textContent = currentUser.email.split('@')[0];
+      } else {
+        dotEl.className = 'w-2 h-2 rounded-full bg-[#D8B467]';
+        labelEl.textContent = appState.language === 'ES' ? 'Sincronizar' : 'Sign In to Sync';
       }
+    }
+
+    function getActivePlannerDocRef() {
+      if (!db || !currentUser) return null;
+      if (accountProfile?.mode === 'sync_code' && accountProfile.syncKey) {
+        const cleanKey = accountProfile.syncKey.replace(/[^a-zA-Z0-9_-]/g, '').toUpperCase();
+        return doc(db, 'artifacts', appId, 'public', 'data', 'shared_planners', cleanKey);
+      }
+      return doc(db, 'artifacts', appId, 'users', currentUser.uid, 'planner', 'main');
     }
 
     async function persistState() {
       try {
         localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(appState));
-      } catch (e) {
-        console.warn('Could not write to localStorage:', e);
+      } catch (err) {
+        // Ignore storage errors in private browsing
       }
 
-      if (db && currentUser) {
-        try {
+      if (isRemoteSyncing || !db || !currentUser) return;
+      const docRef = getActivePlannerDocRef();
+      if (!docRef) return;
+
+      try {
+        await setDoc(docRef, {
+          state: JSON.stringify(appState),
+          updatedAt: Date.now()
+        }, { merge: true });
+      } catch (err) {
+        // Silently keep local copy if offline
+      }
+    }
+
+    async function attachCloudSyncListener(mergeLocalFirst = false) {
+      if (activeSyncSubscription) {
+        activeSyncSubscription();
+        activeSyncSubscription = null;
+      }
+      const docRef = getActivePlannerDocRef();
+      if (!docRef) return;
+
+      try {
+        const snap = await getDoc(docRef);
+        if (snap.exists() && snap.data()?.state && !mergeLocalFirst) {
           isRemoteSyncing = true;
-          updateSyncUI('Saving...', 'Syncing to cloud storage', true);
-          const docRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'plannerData', 'state');
-          await setDoc(docRef, {
-            payload: JSON.stringify(appState),
-            updatedAt: Date.now()
-          });
-          updateSyncUI('Synced', 'Cloud & browser storage active', false);
-        } catch (err) {
-          console.warn('Cloud sync warning:', err);
-          updateSyncUI('Saved Locally', 'Browser storage active', false);
-        } finally {
+          appState = normalizePlannerState(JSON.parse(snap.data().state));
+          localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(appState));
           isRemoteSyncing = false;
+          applyThemeFromState();
+          renderApp();
+        } else {
+          await persistState();
         }
-      } else {
-        updateSyncUI('Synced', 'Browser storage active', false);
+
+        activeSyncSubscription = onSnapshot(docRef, (snapshot) => {
+          if (!snapshot.exists() || !snapshot.data()?.state) return;
+          const incomingRaw = snapshot.data().state;
+          const currentRaw = JSON.stringify(appState);
+          if (incomingRaw === currentRaw) return;
+          isRemoteSyncing = true;
+          appState = normalizePlannerState(JSON.parse(incomingRaw));
+          try {
+            localStorage.setItem(LOCAL_STORAGE_KEY, incomingRaw);
+          } catch (e) {}
+          isRemoteSyncing = false;
+          applyThemeFromState();
+          renderApp();
+        });
+      } catch (err) {
+        isRemoteSyncing = false;
       }
     }
 
     async function initStorage() {
+      updateSyncStatusUI();
       try {
-        if (typeof __firebase_config !== 'undefined' && __firebase_config) {
-          const firebaseConfig = JSON.parse(__firebase_config);
-          const app = initializeApp(firebaseConfig);
-          const auth = getAuth(app);
-          db = getFirestore(app);
-
-          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-            await signInWithCustomToken(auth, __initial_auth_token);
-          } else {
-            await signInAnonymously(auth);
-          }
-          currentUser = auth.currentUser;
-
-          if (currentUser && db) {
-            const docRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'plannerData', 'state');
-            onSnapshot(
-              docRef,
-              (snap) => {
-                if (snap.exists() && !isRemoteSyncing) {
-                  const remoteData = snap.data();
-                  if (remoteData && remoteData.payload) {
-                    try {
-                      const parsed = JSON.parse(remoteData.payload);
-                      appState = { ...cloneDefaultState(), ...parsed };
-                      const validTabs = ['Today', 'Work', 'Calendar', 'School Timetable', 'Money'];
-                      if (!validTabs.includes(appState.activeTab)) {
-                        appState.activeTab = 'Today';
-                      }
-                      localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(appState));
-                      applyThemeFromState();
-                      renderApp();
-                    } catch (parseErr) {
-                      console.error('Error parsing synced planner payload:', parseErr);
-                    }
-                  }
-                }
-                updateSyncUI('Synced', 'Cloud & browser storage active', false);
-              },
-              (err) => {
-                console.warn('Snapshot listener fallback to local storage:', err);
-                updateSyncUI('Saved Locally', 'Browser storage active', false);
-              }
-            );
-          }
+        const savedPrefRaw = localStorage.getItem(ACCOUNT_PREF_KEY);
+        if (savedPrefRaw) {
+          accountProfile = JSON.parse(savedPrefRaw);
         }
-      } catch (e) {
-        console.warn('Running in local-only persistence mode:', e);
-        updateSyncUI('Synced', 'Browser storage active', false);
+      } catch (e) {}
+
+      if (typeof __firebase_config === 'undefined' || !__firebase_config) {
+        updateSyncStatusUI();
+        return;
+      }
+
+      try {
+        const firebaseConfig = typeof __firebase_config === 'string'
+          ? JSON.parse(__firebase_config)
+          : __firebase_config;
+        const app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          const cred = await signInWithCustomToken(auth, __initial_auth_token);
+          currentUser = cred.user;
+        } else {
+          const cred = await signInAnonymously(auth);
+          currentUser = cred.user;
+        }
+
+        if (currentUser && !currentUser.isAnonymous && currentUser.email) {
+          accountProfile = { mode: 'email', label: currentUser.email.split('@')[0] };
+        }
+
+        updateSyncStatusUI();
+        await attachCloudSyncListener(false);
+      } catch (err) {
+        updateSyncStatusUI();
       }
     }
 
-    // =========================================================================
-    // 3. CORE UTILITIES, THEME, LANGUAGE & BACKUP CONTROLS
-    // =========================================================================
-    function generateId(prefix = 'id') {
-      return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
-    }
-
-    function escapeHTML(str) {
-      if (str === null || str === undefined) return '';
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-    }
-
-    function showToast(message) {
+    window.showToast = function(message) {
       const container = document.getElementById('toastContainer');
       if (!container) return;
       const el = document.createElement('div');
-      el.className = 'pointer-events-auto px-4 py-2.5 rounded-full bg-[#142E2B] text-white text-xs font-semibold shadow-lg transition-opacity duration-300';
+      el.className = 'px-4 py-2.5 rounded-full bg-[#142E2B] text-white text-xs font-semibold shadow-lg transition-opacity duration-300';
       el.textContent = message;
       container.appendChild(el);
       setTimeout(() => {
         el.style.opacity = '0';
         setTimeout(() => el.remove(), 300);
       }, 2600);
-    }
-
-    function applyThemeFromState() {
-      const isDark = Boolean(appState.darkMode);
-      document.body.classList.toggle('dusk-mode', isDark);
-      const lbl = document.getElementById('themeLabel');
-      const langBtn = document.getElementById('langToggleBtn');
-      const sub = document.getElementById('brandSubtitle');
-      if (lbl) lbl.textContent = isDark ? (appState.language === 'ES' ? 'Noche' : 'Dusk') : (appState.language === 'ES' ? 'Claro' : 'Light');
-      if (langBtn) langBtn.textContent = appState.language || 'EN';
-      if (sub) sub.textContent = appState.language === 'ES' ? 'Planificador' : 'Life Planner';
-    }
-
-    window.switchTab = function(tabName) {
-      appState.activeTab = tabName;
-      calContextMenu = null;
-      persistState();
-      renderApp();
     };
 
-    window.toggleLanguage = function() {
-      appState.language = appState.language === 'EN' ? 'ES' : 'EN';
-      applyThemeFromState();
-      persistState();
-      renderApp();
+    window.applyThemeFromState = function() {
+      const isDusk = Boolean(appState.darkMode);
+      document.body.classList.toggle('dusk-mode', isDusk);
+      const themeLabel = document.getElementById('themeLabel');
+      if (themeLabel) {
+        themeLabel.textContent = isDusk ? 'Dusk' : 'Light';
+      }
+      const langBtn = document.getElementById('langToggleBtn');
+      if (langBtn) {
+        langBtn.textContent = appState.language || 'EN';
+      }
+      const brandSub = document.getElementById('brandSubtitle');
+      if (brandSub) {
+        brandSub.textContent = appState.language === 'ES' ? 'Planificador Zen' : 'Life Planner';
+      }
+      updateSyncStatusUI();
     };
 
     window.toggleTheme = function() {
       appState.darkMode = !appState.darkMode;
       applyThemeFromState();
       persistState();
+    };
+
+    window.toggleLanguage = function() {
+      appState.language = appState.language === 'EN' ? 'ES' : 'EN';
+      applyThemeFromState();
       renderApp();
     };
 
-    window.openBackupModal = function() {
+    window.switchTab = function(tabName) {
+      appState.activeTab = tabName;
+      calContextMenu = null;
+      persistState();
+      renderApp();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    window.openAccountModal = function() {
+      accountModalState.error = '';
       const modal = document.getElementById('backupModal');
-      if (modal) {
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
-      }
+      if (!modal) return;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      renderAccountModal();
     };
 
     window.closeBackupModal = function() {
       const modal = document.getElementById('backupModal');
-      if (modal) {
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    };
+
+    window.setAccountModalMethod = function(method) {
+      accountModalState.method = method;
+      accountModalState.error = '';
+      renderAccountModal();
+    };
+
+    window.setAccountAuthMode = function(mode) {
+      accountModalState.authMode = mode;
+      accountModalState.error = '';
+      renderAccountModal();
+    };
+
+    window.toggleAccountMergeLocal = function() {
+      accountModalState.mergeLocalChanges = !accountModalState.mergeLocalChanges;
+      renderAccountModal();
+    };
+
+    window.generateRandomSyncCode = function() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let code = 'GRIFF-';
+      for (let i = 0; i < 6; i++) {
+        code += chars[Math.floor(Math.random() * chars.length)];
+      }
+      const inputEl = document.getElementById('syncRoomCodeInput');
+      if (inputEl) inputEl.value = code;
+    };
+
+    window.handleEmailAuthSubmit = async function(e) {
+      e.preventDefault();
+      if (!auth) {
+        accountModalState.error = 'Cloud sync is unavailable in offline mode — use Export JSON below.';
+        renderAccountModal();
+        return;
+      }
+      const email = document.getElementById('accEmailInput')?.value.trim();
+      const pass = document.getElementById('accPasswordInput')?.value || '';
+      if (!email || pass.length < 6) {
+        accountModalState.error = 'Enter a valid email and a password of at least 6 characters.';
+        renderAccountModal();
+        return;
+      }
+
+      accountModalState.loading = true;
+      accountModalState.error = '';
+      renderAccountModal();
+
+      try {
+        const cred = accountModalState.authMode === 'signup'
+          ? await createUserWithEmailAndPassword(auth, email, pass)
+          : await signInWithEmailAndPassword(auth, email, pass);
+        currentUser = cred.user;
+        accountProfile = { mode: 'email', label: email.split('@')[0] };
+        try {
+          localStorage.setItem(ACCOUNT_PREF_KEY, JSON.stringify(accountProfile));
+        } catch (err) {}
+        accountModalState.loading = false;
+        updateSyncStatusUI();
+        await attachCloudSyncListener(accountModalState.mergeLocalChanges);
+        closeBackupModal();
+        showToast(`Synced as ${email}`);
+      } catch (err) {
+        accountModalState.loading = false;
+        accountModalState.error = err?.message || 'Could not authenticate account.';
+        renderAccountModal();
       }
     };
+
+    window.handleSyncCodeConnect = async function(e) {
+      e.preventDefault();
+      const rawCode = document.getElementById('syncRoomCodeInput')?.value.trim().toUpperCase();
+      if (!rawCode || rawCode.length < 4) {
+        accountModalState.error = 'Enter a Sync Code (at least 4 characters).';
+        renderAccountModal();
+        return;
+      }
+
+      if (!currentUser && auth) {
+        try {
+          const cred = await signInAnonymously(auth);
+          currentUser = cred.user;
+        } catch (err) {}
+      }
+
+      accountProfile = {
+        mode: 'sync_code',
+        label: rawCode,
+        syncKey: rawCode
+      };
+      try {
+        localStorage.setItem(ACCOUNT_PREF_KEY, JSON.stringify(accountProfile));
+      } catch (err) {}
+      updateSyncStatusUI();
+      await attachCloudSyncListener(accountModalState.mergeLocalChanges);
+      closeBackupModal();
+      showToast(`Connected to Sync Key ${rawCode}`);
+    };
+
+    window.handleAccountSignOut = async function() {
+      if (activeSyncSubscription) {
+        activeSyncSubscription();
+        activeSyncSubscription = null;
+      }
+      accountProfile = null;
+      try {
+        localStorage.removeItem(ACCOUNT_PREF_KEY);
+      } catch (err) {}
+
+      if (auth) {
+        try {
+          await signOut(auth);
+          const cred = await signInAnonymously(auth);
+          currentUser = cred.user;
+        } catch (err) {
+          currentUser = null;
+        }
+      }
+      updateSyncStatusUI();
+      renderAccountModal();
+      showToast('Signed out of cloud sync');
+    };
+
+    function renderAccountModal() {
+      const container = document.getElementById('accountModalBody');
+      if (!container) return;
+
+      const isConnected = Boolean(accountProfile && currentUser);
+
+      container.innerHTML = `
+        <div class="space-y-5">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-base font-extrabold">Account & Cross-Device Sync</h3>
+              <p class="text-xs text-[#78756E]">Keep your planner synced across iPhone, iPad, and desktop</p>
+            </div>
+            <button onclick="closeBackupModal()" class="w-8 h-8 rounded-full hover:bg-[#EAE7E1] text-xs font-bold">✕</button>
+          </div>
+
+          ${isConnected ? `
+            <div class="bento-subcard p-4 space-y-3">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-[#6E9388]"></span>
+                  <span class="text-xs font-extrabold">Active Sync: ${escapeHTML(accountProfile.label)}</span>
+                </div>
+                <span class="px-2.5 py-0.5 rounded-full bg-[#6E9388]/20 text-[#142E2B] text-[10px] font-bold">Live</span>
+              </div>
+              <p class="text-[11px] text-[#78756E]">
+                ${accountProfile.mode === 'sync_code'
+                  ? 'Enter this exact Sync Code on another device to mirror your schedule, tasks, timetable, and budget in real time.'
+                  : 'Sign in with the same email and password on any device to access your planner.'}
+              </p>
+              <button onclick="handleAccountSignOut()" class="w-full py-2 rounded-full bg-[#EAE7E1] hover:bg-[#D9825B]/20 text-[#D9825B] text-xs font-bold transition-colors">
+                Disconnect Sync
+              </button>
+            </div>
+          ` : `
+            <div class="space-y-4">
+              <div class="grid grid-cols-2 gap-1.5 p-1 rounded-full bg-[#EAE7E1] border border-[#DFDCD5]">
+                <button
+                  type="button"
+                  onclick="setAccountModalMethod('email')"
+                  class="py-1.5 rounded-full text-xs font-bold transition-all ${
+                    accountModalState.method === 'email' ? 'bg-[#142E2B] text-white' : 'text-[#78756E]'
+                  }"
+                >
+                  Email & Password
+                </button>
+                <button
+                  type="button"
+                  onclick="setAccountModalMethod('sync_code')"
+                  class="py-1.5 rounded-full text-xs font-bold transition-all ${
+                    accountModalState.method === 'sync_code' ? 'bg-[#142E2B] text-white' : 'text-[#78756E]'
+                  }"
+                >
+                  Device Sync Code
+                </button>
+              </div>
+
+              ${accountModalState.error ? `
+                <div class="p-3 rounded-2xl bg-[#D9825B]/15 text-[#D9825B] text-xs font-semibold">
+                  ${escapeHTML(accountModalState.error)}
+                </div>
+              ` : ''}
+
+              ${accountModalState.method === 'email' ? `
+                <form onsubmit="handleEmailAuthSubmit(event)" class="space-y-3">
+                  <div class="flex gap-2 text-xs font-bold">
+                    <button type="button" onclick="setAccountAuthMode('signin')" class="${accountModalState.authMode === 'signin' ? 'text-[#142E2B] underline' : 'text-[#78756E]'}">Sign In</button>
+                    <span class="text-[#DFDCD5]">|</span>
+                    <button type="button" onclick="setAccountAuthMode('signup')" class="${accountModalState.authMode === 'signup' ? 'text-[#142E2B] underline' : 'text-[#78756E]'}">Create Account</button>
+                  </div>
+                  <input id="accEmailInput" type="email" required placeholder="you@example.com" class="w-full bg-[#EAE7E1] border border-[#DFDCD5] rounded-xl px-3.5 py-2 text-xs font-medium" />
+                  <input id="accPasswordInput" type="password" required minlength="6" placeholder="Password (6+ chars)" class="w-full bg-[#EAE7E1] border border-[#DFDCD5] rounded-xl px-3.5 py-2 text-xs font-medium" />
+                  <label class="flex items-center gap-2 text-[11px] text-[#78756E] cursor-pointer">
+                    <input type="checkbox" ${accountModalState.mergeLocalChanges ? 'checked' : ''} onchange="toggleAccountMergeLocal()" class="accent-[#142E2B]" />
+                    <span>Upload this device’s current planner data on connect</span>
+                  </label>
+                  <button type="submit" ${accountModalState.loading ? 'disabled' : ''} class="w-full py-2.5 rounded-full bg-[#142E2B] hover:bg-[#183632] text-white text-xs font-bold">
+                    ${accountModalState.loading ? 'Connecting...' : accountModalState.authMode === 'signup' ? 'Create Account & Sync' : 'Sign In & Sync'}
+                  </button>
+                </form>
+              ` : `
+                <form onsubmit="handleSyncCodeConnect(event)" class="space-y-3">
+                  <p class="text-[11px] text-[#78756E]">Generate or enter a shared code to sync across devices without creating a password.</p>
+                  <div class="flex gap-2">
+                    <input id="syncRoomCodeInput" type="text" placeholder="e.g. GRIFF-8A4K9P" class="flex-1 bg-[#EAE7E1] border border-[#DFDCD5] rounded-xl px-3.5 py-2 text-xs font-extrabold uppercase tracking-wider" />
+                    <button type="button" onclick="generateRandomSyncCode()" class="px-3 py-2 rounded-xl bg-[#EAE7E1] hover:bg-[#DFDCD5] text-xs font-bold">Generate</button>
+                  </div>
+                  <label class="flex items-center gap-2 text-[11px] text-[#78756E] cursor-pointer">
+                    <input type="checkbox" ${accountModalState.mergeLocalChanges ? 'checked' : ''} onchange="toggleAccountMergeLocal()" class="accent-[#142E2B]" />
+                    <span>Overwrite cloud room with this device’s current data</span>
+                  </label>
+                  <button type="submit" class="w-full py-2.5 rounded-full bg-[#142E2B] hover:bg-[#183632] text-white text-xs font-bold">
+                    Connect with Sync Code
+                  </button>
+                </form>
+              `}
+            </div>
+          `}
+
+          <!-- Local Backup & Restore -->
+          <div class="pt-4 border-t border-[#DFDCD5] space-y-2.5">
+            <span class="block text-[11px] font-bold uppercase tracking-wider text-[#78756E]">Local Backup & Snapshot</span>
+            <div class="grid grid-cols-3 gap-2">
+              <button onclick="exportPlannerJSON()" class="py-2 px-3 rounded-full bg-[#EAE7E1] hover:bg-[#DFDCD5] text-[11px] font-bold text-center">
+                Export JSON
+              </button>
+              <label class="py-2 px-3 rounded-full bg-[#EAE7E1] hover:bg-[#DFDCD5] text-[11px] font-bold text-center cursor-pointer">
+                Import JSON
+                <input type="file" accept=".json,application/json" onchange="importPlannerJSON(event)" class="hidden" />
+              </label>
+              <button onclick="resetDemoData()" class="py-2 px-3 rounded-full bg-[#D9825B]/15 hover:bg-[#D9825B] hover:text-white text-[#D9825B] text-[11px] font-bold text-center transition-colors">
+                Clear All
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
 
     window.exportPlannerJSON = function() {
       const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `kanso-planner-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.download = `griff-planner-backup-${new Date().toISOString().slice(0, 10)}.json`;
       document.body.appendChild(a);
       a.click();
       a.remove();
@@ -977,7 +1027,7 @@
       reader.onload = function(evt) {
         try {
           const parsed = JSON.parse(String(evt.target.result || '{}'));
-          appState = { ...cloneDefaultState(), ...parsed };
+          appState = normalizePlannerState(parsed);
           persistState();
           applyThemeFromState();
           renderApp();
@@ -996,15 +1046,15 @@
       applyThemeFromState();
       renderApp();
       closeBackupModal();
-      showToast('Default template restored');
+      showToast('Planner cleared to fresh state');
     };
 
     // =========================================================================
-    // 4. TOP NAVIGATION & TODAY VIEW (SYNCED WITH CALENDAR)
+    // 3. TOP NAVIGATION & TODAY VIEW (SYNCED WITH CALENDAR)
     // =========================================================================
     function renderTopNav() {
       const navContainer = document.getElementById('navTabsContainer');
-      if (!navContainer) return;
+      const mobileNavInner = document.getElementById('mobileBottomNavInner');
 
       const labelsES = {
         Today: 'Hoy',
@@ -1013,82 +1063,85 @@
         'School Timetable': 'Horario',
         Money: 'Finanzas'
       };
+      const shortMobileLabelsEN = {
+        Today: 'Today',
+        Work: 'Work',
+        Calendar: 'Calendar',
+        'School Timetable': 'Timetable',
+        Money: 'Money'
+      };
+      const tabIcons = {
+        Today: '<circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>',
+        Work: '<rect x="3" y="7" width="18" height="13" rx="2"></rect><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>',
+        Calendar: '<rect x="3" y="4" width="18" height="18" rx="2"></rect><path d="M16 2v4M8 2v4M3 10h18"></path>',
+        'School Timetable': '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>',
+        Money: '<line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>'
+      };
       const tabs = ['Today', 'Work', 'Calendar', 'School Timetable', 'Money'];
 
-      navContainer.innerHTML = tabs.map(tab => {
-        const isActive = appState.activeTab === tab;
-        const displayLabel = appState.language === 'ES' ? labelsES[tab] : tab;
-        return `
-          <button
-            onclick="switchTab('${tab}')"
-            class="px-4 py-1.5 rounded-full text-xs font-bold transition-all whitespace-nowrap ${
-              isActive
-                ? 'bg-[#142E2B] text-white shadow-2xs'
-                : 'text-[#78756E] hover:text-[#1C1C1B]'
-            }"
-          >
-            ${displayLabel}
-          </button>
-        `;
-      }).join('');
+      if (navContainer) {
+        navContainer.innerHTML = tabs.map(tab => {
+          const isActive = appState.activeTab === tab;
+          const displayLabel = appState.language === 'ES' ? labelsES[tab] : tab;
+          return `
+            <button
+              onclick="switchTab('${tab}')"
+              class="px-4 py-1.5 rounded-full text-xs font-bold transition-all whitespace-nowrap ${
+                isActive
+                  ? 'bg-[#142E2B] text-white shadow-2xs'
+                  : 'text-[#78756E] hover:text-[#1C1C1B]'
+              }"
+            >
+              ${displayLabel}
+            </button>
+          `;
+        }).join('');
+      }
+
+      if (mobileNavInner) {
+        mobileNavInner.innerHTML = tabs.map(tab => {
+          const isActive = appState.activeTab === tab;
+          const mobileLabel = appState.language === 'ES' ? labelsES[tab] : shortMobileLabelsEN[tab];
+          return `
+            <button
+              onclick="switchTab('${tab}')"
+              class="min-h-[48px] py-1.5 px-1 rounded-2xl flex flex-col items-center justify-center gap-1 transition-all ${
+                isActive
+                  ? 'bg-[#142E2B] text-white shadow-2xs'
+                  : 'text-[#78756E] active:bg-[#EAE7E1]'
+              }"
+            >
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                ${tabIcons[tab]}
+              </svg>
+              <span class="text-[10px] font-bold leading-none truncate max-w-full">${mobileLabel}</span>
+            </button>
+          `;
+        }).join('');
+      }
     }
 
     function getDayDateKey(dayIdx) {
       const defaultKeys = ['2026-12-07', '2026-12-08', '2026-12-09', '2026-12-10', '2026-12-11', '2026-12-12', '2026-12-13'];
-      return appState.weekDays[dayIdx]?.dateKey || defaultKeys[dayIdx] || '2026-12-11';
+      return appState.weekDays?.[dayIdx]?.dateKey || defaultKeys[dayIdx] || '2026-12-11';
     }
 
     function getEventsForDateKey(dateKey) {
-      const start = parseLocalISO(`${dateKey}T00:00:00`);
-      const end = parseLocalISO(`${dateKey}T23:59:59`);
-      return getExpandedEventsForRange(start, end).sort((a, b) => a.startTime.localeCompare(b.startTime));
+      const rangeStart = parseLocalISO(`${dateKey}T00:00:00`);
+      const rangeEnd = parseLocalISO(`${dateKey}T23:59:59`);
+      return getExpandedEventsForRange(rangeStart, rangeEnd).sort((a, b) => {
+        if (a.isAllDay && !b.isAllDay) return -1;
+        if (!a.isAllDay && b.isAllDay) return 1;
+        return a.startTime.localeCompare(b.startTime);
+      });
     }
 
     function getDayCompletion(dayIdx) {
-      const dateKey = getDayDateKey(dayIdx);
-      const dayEvents = getEventsForDateKey(dateKey);
-      const waterCount = appState.weekDays[dayIdx]?.water || 0;
-      const habitDone = appState.habits.filter(h => h.streak[dayIdx]).length;
-      const totalItems = dayEvents.length + appState.habits.length + 1;
-      const doneEvents = dayEvents.filter(ev => ev.isCompleted).length;
-      const doneWater = waterCount >= 6 ? 1 : waterCount / 6;
-      const rawPct = Math.round(((doneEvents + habitDone + doneWater) / Math.max(1, totalItems)) * 100);
-      return Math.min(100, Math.max(0, rawPct));
-    }
-
-    function renderStackedStonesIllustration() {
-      return `
-        <div class="stone-float flex items-center justify-center py-2">
-          <svg width="142" height="118" viewBox="0 0 160 130" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-            <defs>
-              <radialGradient id="stoneBase" cx="35%" cy="30%" r="70%">
-                <stop offset="0%" stop-color="#2D5A52"/>
-                <stop offset="65%" stop-color="#142E2B"/>
-                <stop offset="100%" stop-color="#0D1F1D"/>
-              </radialGradient>
-              <radialGradient id="stoneMid" cx="35%" cy="30%" r="70%">
-                <stop offset="0%" stop-color="#8AB0A4"/>
-                <stop offset="65%" stop-color="#6E9388"/>
-                <stop offset="100%" stop-color="#48695F"/>
-              </radialGradient>
-              <radialGradient id="stoneTop" cx="35%" cy="28%" r="70%">
-                <stop offset="0%" stop-color="#EAE7E1"/>
-                <stop offset="65%" stop-color="#D4CFC4"/>
-                <stop offset="100%" stop-color="#B0AA9E"/>
-              </radialGradient>
-              <radialGradient id="stonePebble" cx="35%" cy="28%" r="70%">
-                <stop offset="0%" stop-color="#E59B78"/>
-                <stop offset="100%" stop-color="#D9825B"/>
-              </radialGradient>
-            </defs>
-            <ellipse cx="80" cy="114" rx="54" ry="8" fill="#142E2B" fill-opacity="0.10"/>
-            <ellipse cx="80" cy="98" rx="48" ry="16" fill="url(#stoneBase)"/>
-            <ellipse cx="79" cy="73" rx="35" ry="13" fill="url(#stoneMid)"/>
-            <ellipse cx="81" cy="52" rx="23" ry="10" fill="url(#stoneTop)"/>
-            <ellipse cx="80" cy="36" rx="12" ry="6.5" fill="url(#stonePebble)"/>
-          </svg>
-        </div>
-      `;
+      const dKey = getDayDateKey(dayIdx);
+      const events = getEventsForDateKey(dKey);
+      if (events.length === 0) return 0;
+      const done = events.filter(ev => ev.isCompleted).length;
+      return Math.round((done / events.length) * 100);
     }
 
     window.selectDay = function(idx) {
@@ -1099,14 +1152,71 @@
     };
 
     window.updateDailyIntention = function(val) {
-      appState.dailyIntention = val.trim() || DEFAULT_STATE.dailyIntention;
+      appState.dailyIntention = val;
       persistState();
+    };
+
+    window.addQuickEventFromToday = function(e) {
+      e.preventDefault();
+      const input = document.getElementById('todayQuickEventInput');
+      const raw = input?.value.trim();
+      if (!raw) return;
+      const dayKey = getDayDateKey(appState.selectedDayIndex);
+      const parsed = parseNaturalLanguageEvent(raw);
+      // Anchor to the currently selected day in Today view unless user specified another date
+      const timeStartPart = parsed.startTime.split('T')[1] || '12:00:00';
+      const timeEndPart = parsed.endTime.split('T')[1] || '13:00:00';
+      parsed.startTime = `${dayKey}T${timeStartPart}`;
+      parsed.endTime = `${dayKey}T${timeEndPart}`;
+
+      appState.calendarEvents.push(parsed);
+      input.value = '';
+      persistState();
+      renderApp();
+      showToast(`Added "${parsed.title}"`);
+    };
+
+    window.addScheduleBlockFromToday = function(e) {
+      e.preventDefault();
+      const timeEl = document.getElementById('todaySchedTime');
+      const titleEl = document.getElementById('todaySchedTitle');
+      const catEl = document.getElementById('todaySchedCat');
+      const title = titleEl?.value.trim();
+      if (!title) return;
+
+      const dayKey = getDayDateKey(appState.selectedDayIndex);
+      const hhmm = timeEl?.value || '14:00';
+      const [hStr, mStr] = hhmm.split(':');
+      const endH = String(Math.min(23, Number(hStr) + 1)).padStart(2, '0');
+
+      appState.calendarEvents.push({
+        id: generateId('ce'),
+        calendarId: catEl?.value || 'cal_work',
+        title,
+        location: '',
+        url: '',
+        notes: '',
+        startTime: `${dayKey}T${hhmm}:00`,
+        endTime: `${dayKey}T${endH}:${mStr}:00`,
+        isAllDay: false,
+        travelTimeMinutes: 0,
+        recurrenceRule: 'none',
+        alertOffsets: [15],
+        invitees: [],
+        isReminder: true,
+        isCompleted: false
+      });
+
+      titleEl.value = '';
+      persistState();
+      renderApp();
+      showToast('Added to schedule');
     };
 
     window.setWaterCount = function(count) {
       const day = appState.weekDays[appState.selectedDayIndex];
       if (!day) return;
-      day.water = day.water === count ? Math.max(0, count - 1) : count;
+      day.water = day.water === count ? count - 1 : count;
       persistState();
       renderApp();
     };
@@ -1127,6 +1237,22 @@
       renderApp();
     };
 
+    window.addHabit = function(e) {
+      e.preventDefault();
+      const input = document.getElementById('newHabitInput');
+      const name = input?.value.trim();
+      if (!name) return;
+      appState.habits.push({
+        id: generateId('hb'),
+        name,
+        streak: [false, false, false, false, false, false, false]
+      });
+      input.value = '';
+      persistState();
+      renderApp();
+      showToast('Weekly habit added');
+    };
+
     window.toggleHabitDot = function(habitId, dayIdx) {
       const habit = appState.habits.find(h => h.id === habitId);
       if (!habit) return;
@@ -1135,164 +1261,81 @@
       renderApp();
     };
 
-    window.addHabit = function(e) {
-      e.preventDefault();
-      const input = document.getElementById('newHabitInput');
-      const name = input?.value.trim();
-      if (!name) return;
-      appState.habits.push({
-        id: generateId('h'),
-        name,
-        streak: [false, false, false, false, false, false, false]
-      });
-      input.value = '';
-      persistState();
-      renderApp();
-      showToast('Habit added');
-    };
-
     window.deleteHabit = function(habitId) {
       appState.habits = appState.habits.filter(h => h.id !== habitId);
       persistState();
       renderApp();
     };
 
-    window.addScheduleBlockFromToday = function(e) {
-      e.preventDefault();
-      const timeEl = document.getElementById('todaySchedTime');
-      const titleEl = document.getElementById('todaySchedTitle');
-      const catEl = document.getElementById('todaySchedCat');
-      const title = titleEl?.value.trim();
-      if (!title) return;
-
-      const dateKey = getDayDateKey(appState.selectedDayIndex);
-      const startHHMM = timeEl?.value || '10:00';
-      const [hStr, mStr] = startHHMM.split(':');
-      const endH = String(Math.min(23, Number(hStr) + 1)).padStart(2, '0');
-      const calId = catEl?.value || appState.calendars[0].id;
-
-      appState.calendarEvents.push({
-        id: generateId('ce'),
-        calendarId: calId,
-        title,
-        location: '',
-        url: '',
-        notes: '',
-        startTime: `${dateKey}T${startHHMM}:00`,
-        endTime: `${dateKey}T${endH}:${mStr}:00`,
-        isAllDay: false,
-        travelTimeMinutes: 0,
-        recurrenceRule: 'none',
-        alertOffsets: [15],
-        invitees: [],
-        isReminder: false,
-        isCompleted: false
-      });
-
-      titleEl.value = '';
-      persistState();
-      renderApp();
-      showToast('Added to Today & Calendar');
-    };
-
-    window.addQuickEventFromToday = function(e) {
-      e.preventDefault();
-      const input = document.getElementById('todayQuickEventInput');
-      const raw = input?.value.trim();
-      if (!raw) return;
-
-      const dateKey = getDayDateKey(appState.selectedDayIndex);
-      const prevCursor = appState.calendarCursorDate;
-      appState.calendarCursorDate = dateKey;
-      const parsedEv = parseNaturalLanguageEvent(raw);
-      appState.calendarCursorDate = prevCursor;
-
-      appState.calendarEvents.push(parsedEv);
-      input.value = '';
-      persistState();
-      renderApp();
-      showToast(`Quick event "${parsedEv.title}" synced to Calendar`);
-    };
-
     function renderTodayView() {
-      const idx = appState.selectedDayIndex;
+      const idx = appState.selectedDayIndex ?? 4;
       const day = appState.weekDays[idx] || appState.weekDays[4];
-      const dateKey = getDayDateKey(idx);
-      const dayEvents = getEventsForDateKey(dateKey);
+      const dayKey = getDayDateKey(idx);
+      const dayEvents = getEventsForDateKey(dayKey);
       const completionPct = getDayCompletion(idx);
-      const completedCount = dayEvents.filter(ev => ev.isCompleted).length;
-      const cycleDayNum = getSchoolCycleDayForDate(dateKey);
-
-      const moods = ['Calm', 'Focused', 'Grateful', 'Low'];
-      const energies = ['High', 'Steady', 'Restorative'];
+      const cycleDay = getSchoolCycleDayForDate(dayKey);
+      const moods = ['Calm', 'Focused', 'Grateful', 'Tired'];
+      const energies = ['Low', 'Steady', 'High'];
 
       return `
         <div class="space-y-6">
           
-          <!-- 1. WIDE TOP HERO CARD -->
-          <section class="bento-card p-6 sm:p-7">
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-              
-              <!-- Left: Day/Date & Intention -->
-              <div class="lg:col-span-5 space-y-3">
-                <div class="flex flex-wrap items-center gap-2">
-                  <span class="px-3 py-1 rounded-full bg-[#142E2B] text-white text-xs font-extrabold">
-                    ${escapeHTML(day.short)} · Dec ${escapeHTML(day.dateNum)}
-                  </span>
-                  ${cycleDayNum ? `
-                    <button
-                      onclick="openDateInSchoolTimetable('${dateKey}')"
-                      class="px-3 py-1 rounded-full bg-[#2D5A52]/15 hover:bg-[#2D5A52] hover:text-white text-[#142E2B] text-xs font-extrabold transition-colors"
-                    >
-                      School Day ${cycleDayNum} (${MASTER_TIMETABLE_DAYS[cycleDayNum]?.shortLabel})
-                    </button>
-                  ` : ''}
-                </div>
-
-                <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">
+          <!-- 1. ZEN GREETING & DAILY INTENTION HEADER CARD -->
+          <section class="bento-card p-6 sm:p-7 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+            <div class="space-y-2 flex-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-3 py-1 rounded-full bg-[#142E2B] text-white text-xs font-extrabold">
                   ${escapeHTML(day.fullDate)}
-                </h1>
-
-                <div class="pt-1">
-                  <label class="block text-[10px] font-bold uppercase tracking-wider text-[#78756E] mb-1">Daily Intention</label>
-                  <input
-                    type="text"
-                    value="${escapeHTML(appState.dailyIntention)}"
-                    onchange="updateDailyIntention(this.value)"
-                    class="w-full bg-[#EAE7E1]/80 border border-[#DFDCD5] focus:border-[#142E2B] focus:outline-none rounded-xl px-3.5 py-2 text-xs font-medium"
-                  />
-                </div>
+                </span>
+                ${cycleDay ? `
+                  <button
+                    onclick="openDateInSchoolTimetable('${dayKey}')"
+                    class="px-3 py-1 rounded-full bg-[#2D5A52]/15 hover:bg-[#142E2B] hover:text-white text-[#142E2B] text-xs font-extrabold transition-colors"
+                  >
+                    School Cycle Day ${cycleDay} →
+                  </button>
+                ` : ''}
               </div>
 
-              <!-- Center: Minimalist 3D Stacked-Stones Illustration -->
-              <div class="lg:col-span-3 flex justify-center">
-                ${renderStackedStonesIllustration()}
+              <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">
+                ${appState.language === 'ES' ? 'Enfoque tranquilo para hoy' : 'Calm focus for today'}
+              </h1>
+
+              <div class="pt-1 max-w-xl">
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-[#78756E] mb-1">
+                  ${appState.language === 'ES' ? 'Intención Principal del Día' : 'Daily Intention'}
+                </label>
+                <input
+                  type="text"
+                  value="${escapeHTML(appState.dailyIntention || '')}"
+                  onchange="updateDailyIntention(this.value)"
+                  placeholder="Write one clear intention for ${escapeHTML(day.short)}..."
+                  class="w-full bg-[#EAE7E1] border border-[#DFDCD5] focus:border-[#142E2B] focus:outline-none rounded-2xl px-4 py-2 text-xs sm:text-sm font-semibold"
+                />
               </div>
+            </div>
 
-              <!-- Right: Completion Percentage & Category Breakdown -->
-              <div class="lg:col-span-4 bento-subcard p-5 space-y-3">
-                <div class="flex items-baseline justify-between">
-                  <div>
-                    <span class="text-4xl font-extrabold tracking-tight text-[#142E2B] tabular-nums">${completionPct}%</span>
-                    <span class="block text-xs font-semibold text-[#78756E] mt-0.5">Daily Flow Complete</span>
-                  </div>
-                  <span class="text-xs font-bold text-[#2D5A52] tabular-nums">${completedCount}/${dayEvents.length} events</span>
-                </div>
-
-                <div class="h-2.5 w-full rounded-full bg-[#EAE7E1] overflow-hidden">
-                  <div class="h-full rounded-full bg-[#142E2B] progress-fill" style="width: ${completionPct}%;"></div>
-                </div>
-
-                <div class="flex items-center justify-between text-[11px] font-semibold text-[#78756E] pt-1">
-                  <span>Hydration: ${day.water}/8 cups</span>
-                  <span>Mood: ${escapeHTML(day.mood)}</span>
-                </div>
+            <!-- Right: Stacked Pebbles Progress Summary -->
+            <div class="bento-subcard px-5 py-4 flex items-center gap-4 shrink-0">
+              <div class="stone-float">
+                <svg width="42" height="42" viewBox="0 0 28 28" fill="none">
+                  <ellipse cx="14" cy="21" rx="9.5" ry="3.6" fill="#142E2B"/>
+                  <ellipse cx="14" cy="14.5" rx="6.8" ry="2.9" fill="#2D5A52"/>
+                  <ellipse cx="14.2" cy="9.2" rx="4.2" ry="2.2" fill="#6E9388"/>
+                </svg>
+              </div>
+              <div>
+                <span class="block text-[10px] font-bold uppercase tracking-wider text-[#78756E]">Day Progress</span>
+                <span class="text-2xl font-extrabold tabular-nums text-[#142E2B]">${completionPct}%</span>
+                <span class="block text-[11px] text-[#78756E] tabular-nums">
+                  ${dayEvents.filter(e => e.isCompleted).length} of ${dayEvents.length} blocks done
+                </span>
               </div>
             </div>
           </section>
 
           <!-- 2. HORIZONTAL 7-DAY SELECTOR STRIP (Mon–Sun) -->
-          <section aria-label="Week selector" class="grid grid-cols-7 gap-2 sm:gap-3">
+          <section aria-label="Week selector" class="grid grid-cols-7 gap-1.5 sm:gap-3">
             ${appState.weekDays.map((dItem, dIdx) => {
               const isSelected = dIdx === idx;
               const pct = getDayCompletion(dIdx);
@@ -1305,17 +1348,17 @@
               return `
                 <button
                   onclick="selectDay(${dIdx})"
-                  class="flex flex-col items-center justify-center py-3 px-2 rounded-[20px] border transition-all duration-200 ${
+                  class="min-h-[76px] flex flex-col items-center justify-center py-2.5 px-1 sm:px-2 rounded-[18px] sm:rounded-[20px] border transition-all duration-200 ${
                     isSelected
                       ? 'bg-[#142E2B] border-[#142E2B] text-white shadow-xs'
                       : 'bg-[#F5F3EF] border-[#DFDCD5] hover:border-[#2D5A52]'
                   }"
                 >
-                  <span class="text-[11px] font-semibold uppercase tracking-wider ${isSelected ? 'text-white/75' : 'text-[#78756E]'}">
-                    ${dItem.short}${cDay ? ` · D${cDay}` : ''}
+                  <span class="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider ${isSelected ? 'text-white/75' : 'text-[#78756E]'}">
+                    ${dItem.short}${cDay ? `<span class="hidden sm:inline"> · D${cDay}</span>` : ''}
                   </span>
-                  <div class="relative w-9 h-9 my-1.5 flex items-center justify-center">
-                    <svg class="w-9 h-9 -rotate-90" viewBox="0 0 36 36">
+                  <div class="relative w-8 h-8 sm:w-9 sm:h-9 my-1 sm:my-1.5 flex items-center justify-center">
+                    <svg class="w-8 h-8 sm:w-9 sm:h-9 -rotate-90" viewBox="0 0 36 36">
                       <circle
                         cx="18" cy="18" r="${radius}"
                         fill="none"
@@ -1447,7 +1490,7 @@
                       <button
                         type="button"
                         onclick="event.stopPropagation(); requestDeleteCalendarEvent('${ev.masterId}', '${ev.occurrenceDateKey}')"
-                        class="opacity-0 group-hover:opacity-100 text-xs text-[#78756E] hover:text-[#D9825B] px-1.5 transition-opacity"
+                        class="opacity-75 lg:opacity-0 lg:group-hover:opacity-100 text-xs text-[#78756E] hover:text-[#D9825B] p-2 -mr-1 transition-opacity"
                         title="Delete event"
                       >
                         ✕
@@ -1477,7 +1520,7 @@
                         <button
                           onclick="setWaterCount(${cupNum})"
                           title="${cupNum} cup${cupNum === 1 ? '' : 's'}"
-                          class="h-9 rounded-xl border flex items-center justify-center transition-all ${
+                          class="min-h-[42px] rounded-xl border flex items-center justify-center transition-all ${
                             filled
                               ? 'bg-[#6C8EA4] border-[#6C8EA4] text-white'
                               : 'bg-[#EAE7E1] border-[#DFDCD5] text-[#78756E] hover:border-[#6C8EA4]'
@@ -1501,7 +1544,7 @@
                       return `
                         <button
                           onclick="setDayMood('${m}')"
-                          class="py-1.5 rounded-full text-[11px] font-bold transition-all ${
+                          class="min-h-[36px] py-1.5 rounded-full text-[11px] font-bold transition-all ${
                             active ? 'bg-[#142E2B] text-white' : 'text-[#78756E] hover:text-[#1C1C1B]'
                           }"
                         >
@@ -1521,7 +1564,7 @@
                       return `
                         <button
                           onclick="setDayEnergy('${en}')"
-                          class="py-1.5 rounded-full text-[11px] font-bold transition-all ${
+                          class="min-h-[36px] py-1.5 rounded-full text-[11px] font-bold transition-all ${
                             active ? 'bg-[#142E2B] text-white' : 'text-[#78756E] hover:text-[#1C1C1B]'
                           }"
                         >
@@ -1541,20 +1584,22 @@
                 </div>
 
                 <div class="space-y-3">
-                  ${appState.habits.map(h => `
-                    <div class="group flex items-center justify-between gap-2 p-2.5 rounded-2xl border border-[#DFDCD5] bg-[#F5F3EF]">
+                  ${appState.habits.length === 0 ? `
+                    <p class="text-xs text-[#78756E] text-center py-4">No weekly habits added yet.</p>
+                  ` : appState.habits.map(h => `
+                    <div class="group flex items-center justify-between gap-2 p-3 rounded-2xl border border-[#DFDCD5] bg-[#F5F3EF]">
                       <div class="min-w-0 flex-1">
-                        <div class="flex items-center justify-between gap-1 mb-1.5">
+                        <div class="flex items-center justify-between gap-1 mb-2">
                           <span class="text-xs font-bold truncate">${escapeHTML(h.name)}</span>
-                          <button onclick="deleteHabit('${h.id}')" class="opacity-0 group-hover:opacity-100 text-[10px] text-[#78756E] hover:text-[#D9825B]">✕</button>
+                          <button onclick="deleteHabit('${h.id}')" class="opacity-75 lg:opacity-0 lg:group-hover:opacity-100 text-xs text-[#78756E] hover:text-[#D9825B] p-1.5">✕</button>
                         </div>
-                        <div class="flex items-center gap-1.5">
+                        <div class="flex items-center gap-1.5 sm:gap-2">
                           ${['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((dLetter, dIdx) => {
                             const done = Boolean(h.streak[dIdx]);
                             return `
                               <button
                                 onclick="toggleHabitDot('${h.id}', ${dIdx})"
-                                class="w-6 h-6 rounded-full text-[10px] font-bold flex items-center justify-center transition-all ${
+                                class="w-8 h-8 sm:w-7 sm:h-7 rounded-full text-[11px] font-bold flex items-center justify-center transition-all ${
                                   done
                                     ? 'bg-[#142E2B] text-white'
                                     : 'bg-[#EAE7E1] text-[#78756E] hover:border hover:border-[#142E2B]'
@@ -1588,7 +1633,7 @@
     }
 
     // =========================================================================
-    // 5. WORK VIEW (Today's Agenda Creator + Carried Over / Next 7 Days)
+    // 4. WORK VIEW (Today's Agenda Creator + Carried Over / Next 7 Days)
     // =========================================================================
     window.setWorkPriority = function(prio) {
       selectedWorkPriority = prio;
@@ -1756,7 +1801,9 @@
 
             <!-- Active Agenda List -->
             <div class="space-y-2.5">
-              ${appState.workTasks.map(task => `
+              ${appState.workTasks.length === 0 ? `
+                <p class="text-xs text-[#78756E] text-center py-8">No tasks in Today’s Agenda yet.</p>
+              ` : appState.workTasks.map(task => `
                 <div class="group flex items-center justify-between gap-3 p-3.5 rounded-2xl border border-[#DFDCD5] bg-[#F5F3EF]">
                   <div class="flex items-center gap-3 min-w-0">
                     <button
@@ -1783,7 +1830,7 @@
                       </div>
                     </div>
                   </div>
-                  <button onclick="deleteWorkTask('${task.id}')" class="opacity-0 group-hover:opacity-100 text-xs text-[#78756E] hover:text-[#D9825B] px-1">✕</button>
+                  <button onclick="deleteWorkTask('${task.id}')" class="opacity-75 lg:opacity-0 lg:group-hover:opacity-100 text-xs text-[#78756E] hover:text-[#D9825B] p-2">✕</button>
                 </div>
               `).join('')}
             </div>
@@ -1836,13 +1883,15 @@
               </div>
 
               <div class="space-y-2">
-                ${appState.next7DaysTasks.map(item => `
+                ${appState.next7DaysTasks.length === 0 ? `
+                  <p class="text-xs text-[#78756E] py-3">No upcoming tasks scheduled.</p>
+                ` : appState.next7DaysTasks.map(item => `
                   <div class="group flex items-center justify-between gap-2 p-3 rounded-2xl border border-[#DFDCD5] bg-[#F5F3EF]">
                     <div class="min-w-0">
                       <p class="text-xs font-bold truncate">${escapeHTML(item.title)}</p>
                       <span class="text-[10px] font-semibold text-[#2D5A52]">${escapeHTML(item.dayLabel)}</span>
                     </div>
-                    <button onclick="deleteNext7DaysTask('${item.id}')" class="opacity-0 group-hover:opacity-100 text-xs text-[#78756E] hover:text-[#D9825B] px-1">✕</button>
+                    <button onclick="deleteNext7DaysTask('${item.id}')" class="opacity-75 lg:opacity-0 lg:group-hover:opacity-100 text-xs text-[#78756E] hover:text-[#D9825B] p-2">✕</button>
                   </div>
                 `).join('')}
               </div>
@@ -1870,7 +1919,7 @@
     }
 
     // =========================================================================
-    // 6. CALENDAR VIEW (Apple Calendar-Inspired Engine)
+    // 5. CALENDAR VIEW (Apple Calendar-Inspired Engine)
     // =========================================================================
     const CAL_HOUR_HEIGHT = 54;
     const CAL_TODAY_KEY = '2026-12-11';
@@ -2668,6 +2717,40 @@
       renderApp();
     };
 
+    let monthDraggedEvent = null;
+    window.handleMonthEventDragStart = function(e, masterId, occurrenceDateKey) {
+      monthDraggedEvent = { masterId, occurrenceDateKey };
+      if (e.dataTransfer) {
+        e.dataTransfer.effectAllowed = 'move';
+        e.dataTransfer.setData('text/plain', masterId);
+      }
+    };
+
+    window.handleMonthCellDrop = function(e, targetDateKey) {
+      e.preventDefault();
+      if (!monthDraggedEvent) return;
+      const master = appState.calendarEvents.find(ev => ev.id === monthDraggedEvent.masterId);
+      monthDraggedEvent = null;
+      if (!master) return;
+
+      const startObj = parseLocalISO(master.startTime);
+      const endObj = parseLocalISO(master.endTime);
+      const durMs = Math.max(15 * 60000, endObj.getTime() - startObj.getTime());
+      const startTimePart = master.startTime.split('T')[1] || '09:00:00';
+      const newStart = parseLocalISO(`${targetDateKey}T${startTimePart}`);
+      const newEnd = master.isAllDay
+        ? parseLocalISO(`${targetDateKey}T23:59:00`)
+        : new Date(newStart.getTime() + durMs);
+
+      master.startTime = toLocalISO(newStart);
+      master.endTime = toLocalISO(newEnd);
+      selectedCalEventId = master.id;
+      selectedCalOccurrenceDate = targetDateKey;
+      persistState();
+      renderApp();
+      showToast(`Moved "${master.title}"`);
+    };
+
     window.startCalendarEventPointer = function(e, mode, masterId, occurrenceDateKey, dayKeysJson) {
       if (e.button !== 0) return;
       e.stopPropagation();
@@ -2730,121 +2813,102 @@
       if (!calDragState) return;
       const dx = e.clientX - calDragState.startX;
       const dy = e.clientY - calDragState.startY;
-      if (!calDragState.hasMoved && Math.hypot(dx, dy) < 5) return;
+      const moveThreshold = e.pointerType === 'touch' ? 14 : 5;
+      if (!calDragState.hasMoved && Math.hypot(dx, dy) < moveThreshold) return;
       calDragState.hasMoved = true;
 
+      const deltaMins = Math.round(((dy / CAL_HOUR_HEIGHT) * 60) / 15) * 15;
+      const pill = document.getElementById('calDragFeedbackPill');
+
       if (calDragState.mode === 'create-range') {
-        const deltaMins = Math.round(((dy / CAL_HOUR_HEIGHT) * 60) / 15) * 15;
-        const targetMins = Math.max(0, Math.min(24 * 60, calDragState.anchorMins + deltaMins));
-        calDragState.previewStartMins = Math.min(calDragState.anchorMins, targetMins);
-        calDragState.previewEndMins = Math.max(calDragState.anchorMins + 15, targetMins);
-        updateLiveDragOverlay();
+        const curMins = Math.max(0, Math.min(24 * 60, calDragState.anchorMins + deltaMins));
+        calDragState.previewStartMins = Math.min(calDragState.anchorMins, curMins);
+        calDragState.previewEndMins = Math.max(calDragState.anchorMins + 15, curMins);
+        if (pill) {
+          pill.classList.remove('hidden');
+          pill.textContent = `New Event: ${formatMinutesToHHMM(calDragState.previewStartMins)} – ${formatMinutesToHHMM(calDragState.previewEndMins)}`;
+        }
         return;
       }
 
-      const deltaMins = Math.round(((dy / CAL_HOUR_HEIGHT) * 60) / 15) * 15;
-
       if (calDragState.mode === 'move') {
-        calDragState.altDuplicate = e.altKey;
         const duration = calDragState.origEndMins - calDragState.origStartMins;
-        let nextStart = calDragState.origStartMins + deltaMins;
-        nextStart = Math.max(0, Math.min(24 * 60 - duration, nextStart));
-        calDragState.previewStartMins = nextStart;
-        calDragState.previewEndMins = nextStart + duration;
+        const newStart = Math.max(0, Math.min(24 * 60 - duration, calDragState.origStartMins + deltaMins));
+        calDragState.previewStartMins = newStart;
+        calDragState.previewEndMins = newStart + duration;
 
-        if (calDragState.dayKeys.length > 1) {
-          const gridEl = document.getElementById('calTimeGridColumns');
-          if (gridEl) {
-            const colWidth = gridEl.getBoundingClientRect().width / calDragState.dayKeys.length;
-            const colShift = Math.round(dx / Math.max(40, colWidth));
-            calDragState.currentDayIdx = Math.max(0, Math.min(calDragState.dayKeys.length - 1, calDragState.origDayIdx + colShift));
-          }
+        const colsEl = document.getElementById('calTimeGridColumns');
+        if (colsEl && calDragState.dayKeys.length > 1) {
+          const rect = colsEl.getBoundingClientRect();
+          const colW = rect.width / calDragState.dayKeys.length;
+          const hoveredCol = Math.max(0, Math.min(calDragState.dayKeys.length - 1, Math.floor((e.clientX - rect.left) / colW)));
+          calDragState.currentDayIdx = hoveredCol;
+        }
+
+        if (pill) {
+          pill.classList.remove('hidden');
+          const dayLabel = calDragState.dayKeys[calDragState.currentDayIdx] || calDragState.occurrenceDateKey;
+          pill.textContent = `${dayLabel} · ${formatMinutesToHHMM(calDragState.previewStartMins)} – ${formatMinutesToHHMM(calDragState.previewEndMins)}`;
+        }
+      } else if (calDragState.mode === 'resize-bottom') {
+        calDragState.previewEndMins = Math.max(calDragState.origStartMins + 15, Math.min(24 * 60, calDragState.origEndMins + deltaMins));
+        if (pill) {
+          pill.classList.remove('hidden');
+          pill.textContent = `End: ${formatMinutesToHHMM(calDragState.previewEndMins)}`;
         }
       } else if (calDragState.mode === 'resize-top') {
-        const nextStart = Math.max(0, Math.min(calDragState.origEndMins - 15, calDragState.origStartMins + deltaMins));
-        calDragState.previewStartMins = nextStart;
-      } else if (calDragState.mode === 'resize-bottom') {
-        const nextEnd = Math.max(calDragState.origStartMins + 15, Math.min(24 * 60, calDragState.origEndMins + deltaMins));
-        calDragState.previewEndMins = nextEnd;
+        calDragState.previewStartMins = Math.max(0, Math.min(calDragState.origEndMins - 15, calDragState.origStartMins + deltaMins));
+        if (pill) {
+          pill.classList.remove('hidden');
+          pill.textContent = `Start: ${formatMinutesToHHMM(calDragState.previewStartMins)}`;
+        }
       }
-
-      updateLiveDragOverlay();
     });
-
-    function updateLiveDragOverlay() {
-      const pill = document.getElementById('calDragFeedbackPill');
-      if (!pill || !calDragState) return;
-      pill.classList.remove('hidden');
-      const startStr = formatMinutesToHHMM(calDragState.previewStartMins);
-      const endStr = formatMinutesToHHMM(calDragState.previewEndMins);
-      const dupTag = calDragState.mode === 'move' && calDragState.altDuplicate ? ' • + Duplicate' : '';
-      pill.textContent = `${startStr} – ${endStr}${dupTag}`;
-    }
 
     window.addEventListener('pointerup', () => {
       if (!calDragState) return;
-      const state = calDragState;
+      const drag = calDragState;
       calDragState = null;
 
-      if (!state.hasMoved) {
-        if (state.mode !== 'create-range') renderApp();
-        return;
-      }
+      const pill = document.getElementById('calDragFeedbackPill');
+      if (pill) pill.classList.add('hidden');
 
-      if (state.mode === 'create-range') {
+      if (!drag.hasMoved) return;
+
+      if (drag.mode === 'create-range') {
         openEventEditorModal({
-          dateKey: state.dateKey,
-          startMinutes: state.previewStartMins,
-          endMinutes: state.previewEndMins
+          dateKey: drag.dateKey,
+          startMinutes: drag.previewStartMins,
+          endMinutes: drag.previewEndMins
         });
         return;
       }
 
-      const master = appState.calendarEvents.find(ev => ev.id === state.masterId);
-      if (!master) {
-        renderApp();
-        return;
-      }
+      const master = appState.calendarEvents.find(ev => ev.id === drag.masterId);
+      if (!master) return;
 
-      const targetDateKey = state.dayKeys[state.currentDayIdx] || state.occurrenceDateKey;
-      const baseDay = parseLocalISO(targetDateKey + 'T00:00:00');
-      const newStartISO = toLocalISO(addMinutes(baseDay, state.previewStartMins));
-      const newEndISO = toLocalISO(addMinutes(baseDay, state.previewEndMins));
+      const targetDateKey = drag.dayKeys[drag.currentDayIdx] || drag.occurrenceDateKey;
+      const baseDay = parseLocalISO(`${targetDateKey}T00:00:00`);
+      const newStart = addMinutes(baseDay, drag.previewStartMins);
+      const newEnd = addMinutes(baseDay, drag.previewEndMins);
 
-      if (state.mode === 'move' && state.altDuplicate) {
-        const dup = {
+      if (drag.altDuplicate && drag.mode === 'move') {
+        const clone = {
           ...JSON.parse(JSON.stringify(master)),
           id: generateId('ce'),
-          startTime: newStartISO,
-          endTime: newEndISO,
+          startTime: toLocalISO(newStart),
+          endTime: toLocalISO(newEnd),
           recurrenceRule: 'none',
           excludedDates: []
         };
-        appState.calendarEvents.push(dup);
-        selectedCalEventId = dup.id;
+        appState.calendarEvents.push(clone);
+        selectedCalEventId = clone.id;
         selectedCalOccurrenceDate = targetDateKey;
-        persistState();
-        renderApp();
-        showToast(`Duplicated "${dup.title}"`);
-        return;
-      }
-
-      if ((master.recurrenceRule || 'none') !== 'none') {
-        master.excludedDates = Array.from(new Set([...(master.excludedDates || []), state.occurrenceDateKey]));
-        const detached = {
-          ...JSON.parse(JSON.stringify(master)),
-          id: generateId('ce'),
-          startTime: newStartISO,
-          endTime: newEndISO,
-          recurrenceRule: 'none',
-          excludedDates: []
-        };
-        appState.calendarEvents.push(detached);
-        selectedCalEventId = detached.id;
-        selectedCalOccurrenceDate = targetDateKey;
+        showToast(`Duplicated "${clone.title}"`);
       } else {
-        master.startTime = newStartISO;
-        master.endTime = newEndISO;
+        master.startTime = toLocalISO(newStart);
+        master.endTime = toLocalISO(newEnd);
+        selectedCalEventId = master.id;
         selectedCalOccurrenceDate = targetDateKey;
       }
 
@@ -2852,149 +2916,27 @@
       renderApp();
     });
 
-    window.handleMonthEventDragStart = function(e, masterId, occDateKey) {
-      e.dataTransfer.setData('text/plain', JSON.stringify({ masterId, occDateKey, alt: e.altKey }));
-    };
-
-    window.handleMonthCellDrop = function(e, targetDateKey) {
-      e.preventDefault();
-      try {
-        const raw = e.dataTransfer.getData('text/plain');
-        if (!raw) return;
-        const { masterId, occDateKey, alt } = JSON.parse(raw);
-        const master = appState.calendarEvents.find(ev => ev.id === masterId);
-        if (!master) return;
-
-        const origStart = parseLocalISO(master.startTime);
-        const origEnd = parseLocalISO(master.endTime);
-        const durMs = Math.max(15 * 60000, origEnd.getTime() - origStart.getTime());
-        const targetBase = parseLocalISO(targetDateKey + 'T00:00:00');
-        const newStart = master.isAllDay
-          ? targetBase
-          : new Date(targetBase.getFullYear(), targetBase.getMonth(), targetBase.getDate(), origStart.getHours(), origStart.getMinutes(), 0);
-        const newEnd = master.isAllDay
-          ? parseLocalISO(targetDateKey + 'T23:59:00')
-          : new Date(newStart.getTime() + durMs);
-
-        if (alt || e.altKey) {
-          const clone = {
-            ...JSON.parse(JSON.stringify(master)),
-            id: generateId('ce'),
-            startTime: toLocalISO(newStart),
-            endTime: toLocalISO(newEnd),
-            recurrenceRule: 'none',
-            excludedDates: []
-          };
-          appState.calendarEvents.push(clone);
-          showToast(`Duplicated "${clone.title}"`);
-        } else if ((master.recurrenceRule || 'none') !== 'none') {
-          master.excludedDates = Array.from(new Set([...(master.excludedDates || []), occDateKey]));
-          appState.calendarEvents.push({
-            ...JSON.parse(JSON.stringify(master)),
-            id: generateId('ce'),
-            startTime: toLocalISO(newStart),
-            endTime: toLocalISO(newEnd),
-            recurrenceRule: 'none',
-            excludedDates: []
-          });
-          showToast('Moved occurrence');
-        } else {
-          master.startTime = toLocalISO(newStart);
-          master.endTime = toLocalISO(newEnd);
-          showToast(`Moved to ${targetDateKey}`);
-        }
-        persistState();
-        renderApp();
-      } catch (err) {
-        console.warn('Month drop parse warning:', err);
-      }
-    };
-
     window.addEventListener('keydown', (e) => {
       if (appState.activeTab !== 'Calendar') return;
-      const tag = document.activeElement?.tagName;
-      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
-      if (calEditorModalState || calRecurrencePrompt) {
-        if (e.key === 'Escape') {
-          calEditorModalState = null;
-          calRecurrencePrompt = null;
-          renderApp();
-        }
-        return;
-      }
+      const activeTag = document.activeElement?.tagName;
+      if (activeTag === 'INPUT' || activeTag === 'TEXTAREA' || activeTag === 'SELECT') return;
 
-      const mod = e.metaKey || e.ctrlKey;
-
-      if (mod && ['1', '2', '3', '4'].includes(e.key)) {
-        e.preventDefault();
-        const map = { '1': 'day', '2': 'week', '3': 'month', '4': 'year' };
-        setCalendarViewMode(map[e.key]);
-        return;
-      }
-
-      if (mod && e.key.toLowerCase() === 'c' && selectedCalEventId) {
+      const isMod = e.metaKey || e.ctrlKey;
+      if (isMod && e.key.toLowerCase() === 'c' && selectedCalEventId) {
         e.preventDefault();
         copySelectedCalendarEvent();
-        return;
-      }
-      if (mod && e.key.toLowerCase() === 'x' && selectedCalEventId) {
+      } else if (isMod && e.key.toLowerCase() === 'x' && selectedCalEventId) {
         e.preventDefault();
         cutSelectedCalendarEvent();
-        return;
-      }
-      if (mod && e.key.toLowerCase() === 'd' && selectedCalEventId) {
+      } else if (isMod && e.key.toLowerCase() === 'd' && selectedCalEventId) {
         e.preventDefault();
         duplicateCalendarEvent();
-        return;
-      }
-      if (mod && e.key.toLowerCase() === 'v' && calClipboard) {
+      } else if (isMod && e.key.toLowerCase() === 'v' && calClipboard) {
         e.preventDefault();
         pasteCalendarEventAtSlot();
-        return;
-      }
-
-      if (!mod && !e.altKey && e.key.toLowerCase() === 't') {
-        e.preventDefault();
-        jumpCalendarToToday();
-        return;
-      }
-
-      if ((e.key === 'Delete' || e.key === 'Backspace') && selectedCalEventId) {
+      } else if ((e.key === 'Backspace' || e.key === 'Delete') && selectedCalEventId && !calEditorModalState) {
         e.preventDefault();
         requestDeleteCalendarEvent();
-        return;
-      }
-
-      if (e.altKey && selectedCalEventId && ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) {
-        e.preventDefault();
-        const master = appState.calendarEvents.find(ev => ev.id === selectedCalEventId);
-        if (!master) return;
-        const s = parseLocalISO(master.startTime);
-        const en = parseLocalISO(master.endTime);
-        if (e.key === 'ArrowUp') {
-          master.startTime = toLocalISO(addMinutes(s, -15));
-          master.endTime = toLocalISO(addMinutes(en, -15));
-        } else if (e.key === 'ArrowDown') {
-          master.startTime = toLocalISO(addMinutes(s, 15));
-          master.endTime = toLocalISO(addMinutes(en, 15));
-        } else if (e.key === 'ArrowLeft') {
-          master.startTime = toLocalISO(addDays(s, -1));
-          master.endTime = toLocalISO(addDays(en, -1));
-        } else if (e.key === 'ArrowRight') {
-          master.startTime = toLocalISO(addDays(s, 1));
-          master.endTime = toLocalISO(addDays(en, 1));
-        }
-        persistState();
-        renderApp();
-        return;
-      }
-
-      if (!mod && !e.altKey && e.key === 'ArrowLeft') {
-        e.preventDefault();
-        navigateCalendarPeriod(-1);
-      } else if (!mod && !e.altKey && e.key === 'ArrowRight') {
-        e.preventDefault();
-        navigateCalendarPeriod(1);
       }
     });
 
@@ -3002,7 +2944,7 @@
       const lines = [
         'BEGIN:VCALENDAR',
         'VERSION:2.0',
-        'PRODID:-//Kanso Zen Planner//Calendar//EN',
+        'PRODID:-//Griff Zen Planner//Calendar//EN',
         'CALSCALE:GREGORIAN'
       ];
 
@@ -3014,7 +2956,7 @@
       for (const ev of appState.calendarEvents) {
         const cal = getCalendarById(ev.calendarId);
         lines.push('BEGIN:VEVENT');
-        lines.push(`UID:${ev.id}@kanso-planner`);
+        lines.push(`UID:${ev.id}@griff-planner`);
         lines.push(`SUMMARY:${ev.title.replace(/\n/g, ' ')}`);
         if (ev.isAllDay) {
           lines.push(`DTSTART;VALUE=DATE:${toICSDate(ev.startTime, true)}`);
@@ -3039,7 +2981,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `kanso-calendar-${appState.calendarCursorDate}.ics`;
+      a.download = `griff-calendar-${appState.calendarCursorDate}.ics`;
       document.body.appendChild(a);
       a.click();
       a.remove();
@@ -3242,7 +3184,7 @@
                   ${appState.calendars.length > 1 ? `
                     <button
                       onclick="deleteCalendarCategory('${cal.id}')"
-                      class="opacity-0 group-hover:opacity-100 text-[10px] text-[#78756E] hover:text-[#D9825B] px-1 transition-opacity"
+                      class="opacity-75 lg:opacity-0 lg:group-hover:opacity-100 text-xs text-[#78756E] hover:text-[#D9825B] p-1.5 transition-opacity"
                       title="Delete category"
                     >
                       ✕
@@ -3259,7 +3201,7 @@
               <span class="font-bold text-[#142E2B]">${calClipboard ? `${calClipboard.mode.toUpperCase()}: ${escapeHTML(calClipboard.event.title.slice(0, 14))}` : 'Empty'}</span>
             </div>
             <p class="text-[10px] leading-relaxed">
-              Double-click or drag grid to create • <kbd class="px-1 py-0.5 rounded bg-[#EAE7E1] font-mono">⌘C/X/V</kbd> • <kbd class="px-1 py-0.5 rounded bg-[#EAE7E1] font-mono">Alt+Drag</kbd> duplicates
+              Tap or double-tap grid to create • Use the touch bar below on iPhone/iPad or <kbd class="px-1 py-0.5 rounded bg-[#EAE7E1] font-mono">⌘C/X/V</kbd> on keyboard
             </p>
           </div>
         </aside>
@@ -3277,195 +3219,200 @@
       const allDayEvents = events.filter(ev => ev.isAllDay);
       const timedEvents = events.filter(ev => !ev.isAllDay);
       const weekdayShort = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+      const minGridWidthClass = dayDates.length > 1 ? 'min-w-[680px] sm:min-w-0' : 'w-full';
 
       return `
         <div class="bento-card overflow-hidden flex flex-col">
-          <div class="grid border-b border-[#DFDCD5] bg-[#F5F3EF]" style="grid-template-columns: 58px repeat(${dayDates.length}, minmax(0, 1fr));">
-            <div class="p-2 text-[10px] font-bold text-[#78756E] flex items-end justify-center pb-2">GMT-5</div>
-            ${dayDates.map(d => {
-              const key = toDateKey(d);
-              const isToday = key === CAL_TODAY_KEY;
-              const cycleDay = getSchoolCycleDayForDate(key);
-              const isRedHol = Boolean(SCHOOL_RED_HOLIDAYS[key]);
-              return `
-                <div class="py-2.5 px-2 text-center border-l border-[#DFDCD5]">
-                  <div class="flex items-center justify-center gap-1">
-                    <span class="text-[10px] font-bold uppercase tracking-wider ${isRedHol ? 'text-[#EF4444]' : isToday ? 'text-[#142E2B]' : 'text-[#78756E]'}">
-                      ${weekdayShort[d.getDay()]}
-                    </span>
-                    ${cycleDay ? `<span class="px-1.5 py-0.2 rounded-full bg-[#2D5A52]/15 text-[#142E2B] text-[9px] font-extrabold">D${cycleDay}</span>` : ''}
-                  </div>
-                  <span class="mt-1 inline-flex w-7 h-7 rounded-full items-center justify-center text-xs font-extrabold tabular-nums ${
-                    isToday ? 'bg-[#142E2B] text-white' : isRedHol ? 'text-[#EF4444]' : ''
-                  }">
-                    ${d.getDate()}
-                  </span>
-                </div>
-              `;
-            }).join('')}
-          </div>
-
-          <div class="grid border-b border-[#DFDCD5] bg-[#EAE7E1]/55" style="grid-template-columns: 58px repeat(${dayDates.length}, minmax(0, 1fr));">
-            <div class="p-2 text-[10px] font-bold text-[#78756E] flex items-center justify-center">All-Day</div>
-            ${dayDates.map(d => {
-              const key = toDateKey(d);
-              const dayAllDay = allDayEvents.filter(ev => {
-                const sKey = toDateKey(parseLocalISO(ev.startTime));
-                const eKey = toDateKey(parseLocalISO(ev.endTime));
-                return key >= sKey && key <= eKey;
-              });
-              return `
-                <div
-                  ondblclick="openEventEditorModal({ dateKey: '${key}', isAllDay: true })"
-                  class="min-h-[34px] p-1 border-l border-[#DFDCD5] space-y-1"
-                >
-                  ${dayAllDay.map(ev => {
-                    const cal = getCalendarById(ev.calendarId);
-                    const isSelected = selectedCalEventId === ev.masterId;
-                    return `
-                      <div
-                        onclick="selectCalendarEvent(event, '${ev.masterId}', '${ev.occurrenceDateKey}')"
-                        ondblclick="event.stopPropagation(); openEventEditorModal({ masterId: '${ev.masterId}', occurrenceDateKey: '${ev.occurrenceDateKey}' })"
-                        oncontextmenu="openCalendarContextMenu(event, 'event', { masterId: '${ev.masterId}', occurrenceDateKey: '${ev.occurrenceDateKey}' })"
-                        style="background-color: ${cal.color};"
-                        class="px-2 py-0.5 rounded-md text-[11px] font-bold text-white truncate cursor-pointer ${isSelected ? 'ring-2 ring-[#1C1C1B] ring-offset-1' : ''}"
-                      >
-                        ${escapeHTML(ev.title)}
-                      </div>
-                    `;
-                  }).join('')}
-                </div>
-              `;
-            }).join('')}
-          </div>
-
-          <div id="calTimeGridScroller" class="relative overflow-y-auto max-h-[640px]">
-            <div class="grid relative" style="grid-template-columns: 58px repeat(${dayDates.length}, minmax(0, 1fr)); height: ${24 * CAL_HOUR_HEIGHT}px;">
-              <div class="relative select-none bg-[#F5F3EF]">
-                ${Array.from({ length: 24 }, (_, h) => {
-                  const label = h === 0 ? '' : h < 12 ? `${h} AM` : h === 12 ? '12 PM' : `${h - 12} PM`;
+          <div class="overflow-x-auto">
+            <div class="${minGridWidthClass}">
+              <div class="grid border-b border-[#DFDCD5] bg-[#F5F3EF]" style="grid-template-columns: 58px repeat(${dayDates.length}, minmax(0, 1fr));">
+                <div class="p-2 text-[10px] font-bold text-[#78756E] flex items-end justify-center pb-2">GMT-5</div>
+                ${dayDates.map(d => {
+                  const key = toDateKey(d);
+                  const isToday = key === CAL_TODAY_KEY;
+                  const cycleDay = getSchoolCycleDayForDate(key);
+                  const isRedHol = Boolean(SCHOOL_RED_HOLIDAYS[key]);
                   return `
-                    <div style="height: ${CAL_HOUR_HEIGHT}px;" class="relative pr-2 text-right">
-                      <span class="-top-2 relative text-[10px] font-semibold text-[#78756E] tabular-nums">${label}</span>
+                    <div class="py-2.5 px-2 text-center border-l border-[#DFDCD5]">
+                      <div class="flex items-center justify-center gap-1">
+                        <span class="text-[10px] font-bold uppercase tracking-wider ${isRedHol ? 'text-[#EF4444]' : isToday ? 'text-[#142E2B]' : 'text-[#78756E]'}">
+                          ${weekdayShort[d.getDay()]}
+                        </span>
+                        ${cycleDay ? `<span class="px-1.5 py-0.2 rounded-full bg-[#2D5A52]/15 text-[#142E2B] text-[9px] font-extrabold">D${cycleDay}</span>` : ''}
+                      </div>
+                      <span class="mt-1 inline-flex w-7 h-7 rounded-full items-center justify-center text-xs font-extrabold tabular-nums ${
+                        isToday ? 'bg-[#142E2B] text-white' : isRedHol ? 'text-[#EF4444]' : ''
+                      }">
+                        ${d.getDate()}
+                      </span>
                     </div>
                   `;
                 }).join('')}
               </div>
 
-              <div id="calTimeGridColumns" class="col-span-full col-start-2 grid" style="grid-template-columns: repeat(${dayDates.length}, minmax(0, 1fr));">
+              <div class="grid border-b border-[#DFDCD5] bg-[#EAE7E1]/55" style="grid-template-columns: 58px repeat(${dayDates.length}, minmax(0, 1fr));">
+                <div class="p-2 text-[10px] font-bold text-[#78756E] flex items-center justify-center">All-Day</div>
                 ${dayDates.map(d => {
                   const key = toDateKey(d);
-                  const isToday = key === CAL_TODAY_KEY;
-                  const dayEvents = timedEvents.filter(ev => toDateKey(parseLocalISO(ev.startTime)) === key);
-                  const laidOut = computeOverlapLayout(dayEvents);
-                  const slotSelected = selectedCalSlot?.dateKey === key;
-
+                  const dayAllDay = allDayEvents.filter(ev => {
+                    const sKey = toDateKey(parseLocalISO(ev.startTime));
+                    const eKey = toDateKey(parseLocalISO(ev.endTime));
+                    return key >= sKey && key <= eKey;
+                  });
                   return `
                     <div
-                      onmousedown="startCalendarSlotDragCreate(event, '${key}')"
-                      ondblclick="openEventEditorModal({ dateKey: '${key}', startMinutes: selectedCalSlot?.minutes || 600 })"
-                      oncontextmenu="openCalendarContextMenu(event, 'slot', { dateKey: '${key}', minutes: selectedCalSlot?.minutes || 600 })"
-                      class="relative border-l border-[#DFDCD5] select-none ${isToday ? 'bg-[#142E2B]/[0.02]' : ''}"
+                      ondblclick="openEventEditorModal({ dateKey: '${key}', isAllDay: true })"
+                      class="min-h-[34px] p-1 border-l border-[#DFDCD5] space-y-1"
                     >
-                      ${Array.from({ length: 24 }, () => `
-                        <div style="height: ${CAL_HOUR_HEIGHT}px;" class="border-b border-[#DFDCD5]/65 pointer-events-none"></div>
-                      `).join('')}
-
-                      ${slotSelected && !selectedCalEventId ? `
-                        <div
-                          style="top: ${(selectedCalSlot.minutes / 60) * CAL_HOUR_HEIGHT}px; height: ${CAL_HOUR_HEIGHT / 2}px;"
-                          class="absolute inset-x-1 rounded-lg border border-dashed border-[#142E2B] bg-[#142E2B]/10 pointer-events-none flex items-center px-2 text-[10px] font-semibold text-[#142E2B]"
-                        >
-                          ${formatMinutesToHHMM(selectedCalSlot.minutes)} ${calClipboard ? '(⌘V to paste)' : ''}
-                        </div>
-                      ` : ''}
-
-                      ${isToday ? `
-                        <div
-                          style="top: ${(CAL_NOW_MINUTES / 60) * CAL_HOUR_HEIGHT}px;"
-                          class="absolute left-0 right-0 z-20 pointer-events-none flex items-center"
-                        >
-                          <span class="w-2.5 h-2.5 -ml-1.5 rounded-full bg-[#EF4444]"></span>
-                          <div class="flex-1 h-[1.5px] bg-[#EF4444]"></div>
-                        </div>
-                      ` : ''}
-
-                      ${laidOut.map(({ ev, startMin, endMin, colIndex, totalCols }) => {
+                      ${dayAllDay.map(ev => {
                         const cal = getCalendarById(ev.calendarId);
-                        const topPx = (startMin / 60) * CAL_HOUR_HEIGHT;
-                        const heightPx = Math.max(22, ((endMin - startMin) / 60) * CAL_HOUR_HEIGHT);
-                        const leftPct = (colIndex / totalCols) * 100;
-                        const widthPct = 100 / totalCols;
-                        const isSelected = selectedCalEventId === ev.masterId && selectedCalOccurrenceDate === ev.occurrenceDateKey;
-                        const travelMins = Number(ev.travelTimeMinutes || 0);
-                        const travelPx = travelMins > 0 ? (travelMins / 60) * CAL_HOUR_HEIGHT : 0;
-
+                        const isSelected = selectedCalEventId === ev.masterId;
                         return `
                           <div
-                            style="top: ${topPx}px; height: ${heightPx}px; left: calc(${leftPct}% + 2px); width: calc(${widthPct}% - 4px);"
-                            onmousedown="startCalendarEventPointer(event, 'move', '${ev.masterId}', '${ev.occurrenceDateKey}', '${dayKeysEncoded}')"
                             onclick="selectCalendarEvent(event, '${ev.masterId}', '${ev.occurrenceDateKey}')"
                             ondblclick="event.stopPropagation(); openEventEditorModal({ masterId: '${ev.masterId}', occurrenceDateKey: '${ev.occurrenceDateKey}' })"
                             oncontextmenu="openCalendarContextMenu(event, 'event', { masterId: '${ev.masterId}', occurrenceDateKey: '${ev.occurrenceDateKey}' })"
-                            class="group absolute z-10 rounded-xl px-2 py-1 text-left cursor-grab active:cursor-grabbing transition-shadow overflow-visible ${
-                              isSelected ? 'ring-2 ring-[#1C1C1B] shadow-md z-20' : 'shadow-2xs'
-                            }"
+                            style="background-color: ${cal.color};"
+                            class="px-2 py-0.5 rounded-md text-[11px] font-bold text-white truncate cursor-pointer ${isSelected ? 'ring-2 ring-[#1C1C1B] ring-offset-1' : ''}"
                           >
-                            ${travelPx > 0 ? `
-                              <div
-                                style="top: -${travelPx}px; height: ${travelPx}px; border-color: ${cal.color};"
-                                class="absolute inset-x-0 rounded-t-lg border border-b-0 travel-hatch px-1.5 flex items-center text-[9px] font-bold text-[#78756E] pointer-events-none truncate"
-                              >
-                                🚗 ${travelMins}m travel
-                              </div>
-                            ` : ''}
-
-                            <div
-                              style="background-color: ${cal.color}24; border-left: 3.5px solid ${cal.color};"
-                              class="absolute inset-0 rounded-xl pointer-events-none"
-                            ></div>
-
-                            <div
-                              onmousedown="startCalendarEventPointer(event, 'resize-top', '${ev.masterId}', '${ev.occurrenceDateKey}', '${dayKeysEncoded}')"
-                              class="absolute top-0 inset-x-1 h-1.5 cursor-ns-resize z-20"
-                            ></div>
-
-                            <div class="relative z-10 h-full flex flex-col justify-start overflow-hidden pointer-events-none">
-                              <div class="flex items-center gap-1">
-                                ${ev.isReminder ? `
-                                  <button
-                                    type="button"
-                                    onmousedown="event.stopPropagation()"
-                                    onclick="toggleCalendarReminderDone(event, '${ev.masterId}')"
-                                    class="pointer-events-auto w-3.5 h-3.5 rounded-full border border-current flex items-center justify-center text-[9px] shrink-0"
-                                  >
-                                    ${ev.isCompleted ? '✓' : ''}
-                                  </button>
-                                ` : ''}
-                                <span class="text-[11px] font-bold leading-tight truncate ${ev.isCompleted ? 'line-through opacity-65' : ''}">
-                                  ${escapeHTML(ev.title)}
-                                </span>
-                              </div>
-                              ${heightPx >= 36 ? `
-                                <span class="text-[10px] font-semibold text-[#78756E] tabular-nums truncate">
-                                  ${formatTimeShort(parseLocalISO(ev.startTime))} – ${formatTimeShort(parseLocalISO(ev.endTime))}
-                                </span>
-                              ` : ''}
-                              ${heightPx >= 54 && ev.location ? `
-                                <span class="text-[9px] text-[#78756E] truncate">📍 ${escapeHTML(ev.location)}</span>
-                              ` : ''}
-                            </div>
-
-                            <div
-                              onmousedown="startCalendarEventPointer(event, 'resize-bottom', '${ev.masterId}', '${ev.occurrenceDateKey}', '${dayKeysEncoded}')"
-                              class="absolute bottom-0 inset-x-1 h-1.5 cursor-ns-resize z-20"
-                            ></div>
+                            ${escapeHTML(ev.title)}
                           </div>
                         `;
                       }).join('')}
                     </div>
                   `;
                 }).join('')}
+              </div>
+
+              <div id="calTimeGridScroller" class="relative overflow-y-auto max-h-[60vh] lg:max-h-[640px]">
+                <div class="grid relative" style="grid-template-columns: 58px repeat(${dayDates.length}, minmax(0, 1fr)); height: ${24 * CAL_HOUR_HEIGHT}px;">
+                  <div class="relative select-none bg-[#F5F3EF]">
+                    ${Array.from({ length: 24 }, (_, h) => {
+                      const label = h === 0 ? '' : h < 12 ? `${h} AM` : h === 12 ? '12 PM' : `${h - 12} PM`;
+                      return `
+                        <div style="height: ${CAL_HOUR_HEIGHT}px;" class="relative pr-2 text-right">
+                          <span class="-top-2 relative text-[10px] font-semibold text-[#78756E] tabular-nums">${label}</span>
+                        </div>
+                      `;
+                    }).join('')}
+                  </div>
+
+                  <div id="calTimeGridColumns" class="col-span-full col-start-2 grid" style="grid-template-columns: repeat(${dayDates.length}, minmax(0, 1fr));">
+                    ${dayDates.map(d => {
+                      const key = toDateKey(d);
+                      const isToday = key === CAL_TODAY_KEY;
+                      const dayEvents = timedEvents.filter(ev => toDateKey(parseLocalISO(ev.startTime)) === key);
+                      const laidOut = computeOverlapLayout(dayEvents);
+                      const slotSelected = selectedCalSlot?.dateKey === key;
+
+                      return `
+                        <div
+                          onpointerdown="startCalendarSlotDragCreate(event, '${key}')"
+                          ondblclick="openEventEditorModal({ dateKey: '${key}', startMinutes: selectedCalSlot?.minutes || 600 })"
+                          oncontextmenu="openCalendarContextMenu(event, 'slot', { dateKey: '${key}', minutes: selectedCalSlot?.minutes || 600 })"
+                          class="relative border-l border-[#DFDCD5] select-none ${isToday ? 'bg-[#142E2B]/[0.02]' : ''}"
+                        >
+                          ${Array.from({ length: 24 }, () => `
+                            <div style="height: ${CAL_HOUR_HEIGHT}px;" class="border-b border-[#DFDCD5]/65 pointer-events-none"></div>
+                          `).join('')}
+
+                          ${slotSelected && !selectedCalEventId ? `
+                            <div
+                              style="top: ${(selectedCalSlot.minutes / 60) * CAL_HOUR_HEIGHT}px; height: ${CAL_HOUR_HEIGHT / 2}px;"
+                              class="absolute inset-x-1 rounded-lg border border-dashed border-[#142E2B] bg-[#142E2B]/10 pointer-events-none flex items-center px-2 text-[10px] font-semibold text-[#142E2B]"
+                            >
+                              ${formatMinutesToHHMM(selectedCalSlot.minutes)} ${calClipboard ? '(Paste ready)' : ''}
+                            </div>
+                          ` : ''}
+
+                          ${isToday ? `
+                            <div
+                              style="top: ${(CAL_NOW_MINUTES / 60) * CAL_HOUR_HEIGHT}px;"
+                              class="absolute left-0 right-0 z-20 pointer-events-none flex items-center"
+                            >
+                              <span class="w-2.5 h-2.5 -ml-1.5 rounded-full bg-[#EF4444]"></span>
+                              <div class="flex-1 h-[1.5px] bg-[#EF4444]"></div>
+                            </div>
+                          ` : ''}
+
+                          ${laidOut.map(({ ev, startMin, endMin, colIndex, totalCols }) => {
+                            const cal = getCalendarById(ev.calendarId);
+                            const topPx = (startMin / 60) * CAL_HOUR_HEIGHT;
+                            const heightPx = Math.max(24, ((endMin - startMin) / 60) * CAL_HOUR_HEIGHT);
+                            const leftPct = (colIndex / totalCols) * 100;
+                            const widthPct = 100 / totalCols;
+                            const isSelected = selectedCalEventId === ev.masterId && selectedCalOccurrenceDate === ev.occurrenceDateKey;
+                            const travelMins = Number(ev.travelTimeMinutes || 0);
+                            const travelPx = travelMins > 0 ? (travelMins / 60) * CAL_HOUR_HEIGHT : 0;
+
+                            return `
+                              <div
+                                style="top: ${topPx}px; height: ${heightPx}px; left: calc(${leftPct}% + 2px); width: calc(${widthPct}% - 4px);"
+                                onpointerdown="startCalendarEventPointer(event, 'move', '${ev.masterId}', '${ev.occurrenceDateKey}', '${dayKeysEncoded}')"
+                                onclick="selectCalendarEvent(event, '${ev.masterId}', '${ev.occurrenceDateKey}')"
+                                ondblclick="event.stopPropagation(); openEventEditorModal({ masterId: '${ev.masterId}', occurrenceDateKey: '${ev.occurrenceDateKey}' })"
+                                oncontextmenu="openCalendarContextMenu(event, 'event', { masterId: '${ev.masterId}', occurrenceDateKey: '${ev.occurrenceDateKey}' })"
+                                class="group absolute z-10 rounded-xl px-2 py-1 text-left cursor-grab active:cursor-grabbing transition-shadow overflow-visible ${
+                                  isSelected ? 'ring-2 ring-[#1C1C1B] shadow-md z-20' : 'shadow-2xs'
+                                }"
+                              >
+                                ${travelPx > 0 ? `
+                                  <div
+                                    style="top: -${travelPx}px; height: ${travelPx}px; border-color: ${cal.color};"
+                                    class="absolute inset-x-0 rounded-t-lg border border-b-0 travel-hatch px-1.5 flex items-center text-[9px] font-bold text-[#78756E] pointer-events-none truncate"
+                                  >
+                                    🚗 ${travelMins}m travel
+                                  </div>
+                                ` : ''}
+
+                                <div
+                                  style="background-color: ${cal.color}24; border-left: 3.5px solid ${cal.color};"
+                                  class="absolute inset-0 rounded-xl pointer-events-none"
+                                ></div>
+
+                                <div
+                                  onpointerdown="startCalendarEventPointer(event, 'resize-top', '${ev.masterId}', '${ev.occurrenceDateKey}', '${dayKeysEncoded}')"
+                                  class="absolute top-0 inset-x-1 h-2 cursor-ns-resize z-20"
+                                ></div>
+
+                                <div class="relative z-10 h-full flex flex-col justify-start overflow-hidden pointer-events-none">
+                                  <div class="flex items-center gap-1">
+                                    ${ev.isReminder ? `
+                                      <button
+                                        type="button"
+                                        onpointerdown="event.stopPropagation()"
+                                        onclick="toggleCalendarReminderDone(event, '${ev.masterId}')"
+                                        class="pointer-events-auto w-4 h-4 rounded-full border border-current flex items-center justify-center text-[9px] shrink-0"
+                                      >
+                                        ${ev.isCompleted ? '✓' : ''}
+                                      </button>
+                                    ` : ''}
+                                    <span class="text-[11px] font-bold leading-tight truncate ${ev.isCompleted ? 'line-through opacity-65' : ''}">
+                                      ${escapeHTML(ev.title)}
+                                    </span>
+                                  </div>
+                                  ${heightPx >= 36 ? `
+                                    <span class="text-[10px] font-semibold text-[#78756E] tabular-nums truncate">
+                                      ${formatTimeShort(parseLocalISO(ev.startTime))} – ${formatTimeShort(parseLocalISO(ev.endTime))}
+                                    </span>
+                                  ` : ''}
+                                  ${heightPx >= 54 && ev.location ? `
+                                    <span class="text-[9px] text-[#78756E] truncate">📍 ${escapeHTML(ev.location)}</span>
+                                  ` : ''}
+                                </div>
+
+                                <div
+                                  onpointerdown="startCalendarEventPointer(event, 'resize-bottom', '${ev.masterId}', '${ev.occurrenceDateKey}', '${dayKeysEncoded}')"
+                                  class="absolute bottom-0 inset-x-1 h-2 cursor-ns-resize z-20"
+                                ></div>
+                              </div>
+                            `;
+                          }).join('')}
+                        </div>
+                      `;
+                    }).join('')}
+                  </div>
+                </div>
               </div>
             </div>
           </div>
@@ -3852,16 +3799,17 @@
 
       const weekStart = getStartOfWeek(cursorDate);
       const weekDates = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i));
+      const selectedMaster = selectedCalEventId ? appState.calendarEvents.find(ev => ev.id === selectedCalEventId) : null;
 
       return `
         <div class="space-y-4">
           <section class="bento-card p-3.5 sm:p-4 space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center justify-between gap-2.5">
               <div class="flex flex-wrap items-center gap-2">
                 <button
                   onclick="toggleCalendarSidebar()"
                   title="Toggle Calendars Sidebar"
-                  class="p-2 rounded-full bg-[#EAE7E1] hover:bg-[#DFDCD5] transition-colors"
+                  class="min-h-[38px] min-w-[38px] p-2 rounded-full bg-[#EAE7E1] hover:bg-[#DFDCD5] flex items-center justify-center transition-colors"
                 >
                   <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                     <rect x="3" y="4" width="18" height="16" rx="2"></rect>
@@ -3870,12 +3818,12 @@
                 </button>
 
                 <div class="flex items-center gap-1">
-                  <button onclick="navigateCalendarPeriod(-1)" class="w-8 h-8 rounded-full bg-[#EAE7E1] hover:bg-[#DFDCD5] text-xs font-bold flex items-center justify-center">‹</button>
-                  <button onclick="jumpCalendarToToday()" class="px-3.5 py-1.5 rounded-full bg-[#EAE7E1] hover:bg-[#DFDCD5] text-xs font-bold">Today</button>
-                  <button onclick="navigateCalendarPeriod(1)" class="w-8 h-8 rounded-full bg-[#EAE7E1] hover:bg-[#DFDCD5] text-xs font-bold flex items-center justify-center">›</button>
+                  <button onclick="navigateCalendarPeriod(-1)" class="w-9 h-9 rounded-full bg-[#EAE7E1] hover:bg-[#DFDCD5] text-xs font-bold flex items-center justify-center">‹</button>
+                  <button onclick="jumpCalendarToToday()" class="min-h-[36px] px-3.5 py-1.5 rounded-full bg-[#EAE7E1] hover:bg-[#DFDCD5] text-xs font-bold">Today</button>
+                  <button onclick="navigateCalendarPeriod(1)" class="w-9 h-9 rounded-full bg-[#EAE7E1] hover:bg-[#DFDCD5] text-xs font-bold flex items-center justify-center">›</button>
                 </div>
 
-                <h1 class="text-lg sm:text-xl font-extrabold tracking-tight ml-1">
+                <h1 class="text-base sm:text-xl font-extrabold tracking-tight ml-1">
                   ${headerLabel}
                 </h1>
               </div>
@@ -3889,7 +3837,7 @@
                 ].map(v => `
                   <button
                     onclick="setCalendarViewMode('${v.id}')"
-                    class="px-3.5 py-1 rounded-full text-xs font-bold transition-all ${
+                    class="min-h-[34px] px-3 sm:px-3.5 py-1 rounded-full text-xs font-bold transition-all ${
                       mode === v.id
                         ? 'bg-[#142E2B] text-white shadow-2xs'
                         : 'text-[#78756E] hover:text-[#1C1C1B]'
@@ -3904,7 +3852,7 @@
                 <button
                   onclick="toggleQuickCreateBar()"
                   title="Natural Language Quick Create"
-                  class="px-3.5 py-1.5 rounded-full bg-[#142E2B] hover:bg-[#183632] text-white text-xs font-bold flex items-center gap-1 transition-colors"
+                  class="min-h-[36px] px-3.5 py-1.5 rounded-full bg-[#142E2B] hover:bg-[#183632] text-white text-xs font-bold flex items-center gap-1 transition-colors"
                 >
                   <span>+</span>
                   <span>Quick Event</span>
@@ -3912,10 +3860,10 @@
 
                 <button
                   onclick="openEventEditorModal()"
-                  class="px-3 py-1.5 rounded-full bg-[#EAE7E1] hover:bg-[#DFDCD5] text-xs font-semibold"
+                  class="min-h-[36px] px-3 py-1.5 rounded-full bg-[#EAE7E1] hover:bg-[#DFDCD5] text-xs font-semibold"
                   title="Open full event form"
                 >
-                  Full Form
+                  + Full Form
                 </button>
 
                 <div class="relative">
@@ -3928,11 +3876,11 @@
                     class="w-36 sm:w-44 bg-[#EAE7E1] border border-[#DFDCD5] focus:border-[#142E2B] focus:outline-none rounded-full px-3.5 py-1.5 text-xs"
                   />
                   ${calSearchQuery ? `
-                    <button onclick="handleCalendarSearchInput('')" class="absolute right-2.5 top-1.5 text-[11px] text-[#78756E]">✕</button>
+                    <button onclick="handleCalendarSearchInput('')" class="absolute right-2.5 top-2 text-[11px] text-[#78756E]">✕</button>
                   ` : ''}
                 </div>
 
-                <div class="flex items-center gap-1">
+                <div class="hidden sm:flex items-center gap-1">
                   <button onclick="exportCalendarICS()" class="px-2.5 py-1.5 rounded-full bg-[#EAE7E1] hover:bg-[#DFDCD5] text-[11px] font-semibold" title="Export .ics">
                     Export .ics
                   </button>
@@ -3943,6 +3891,29 @@
                 </div>
               </div>
             </div>
+
+            <!-- Touch-Friendly Action Strip for iPhone & iPad when an event or slot is selected -->
+            ${selectedMaster || calClipboard || selectedCalSlot ? `
+              <div class="pt-2.5 border-t border-[#DFDCD5] flex flex-wrap items-center justify-between gap-2 text-xs">
+                ${selectedMaster ? `
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="font-bold text-[#142E2B] truncate max-w-[160px] sm:max-w-[260px]">Selected: ${escapeHTML(selectedMaster.title)}</span>
+                    <button onclick="openEventEditorModal({ masterId: '${selectedMaster.id}', occurrenceDateKey: '${selectedCalOccurrenceDate}' })" class="px-3 py-1 rounded-full bg-[#142E2B] text-white text-[11px] font-bold">Edit</button>
+                    <button onclick="duplicateCalendarEvent('${selectedMaster.id}', '${selectedCalOccurrenceDate}')" class="px-3 py-1 rounded-full bg-[#EAE7E1] text-[11px] font-bold">Duplicate</button>
+                    <button onclick="copySelectedCalendarEvent('${selectedMaster.id}', '${selectedCalOccurrenceDate}')" class="px-3 py-1 rounded-full bg-[#EAE7E1] text-[11px] font-bold">Copy</button>
+                    <button onclick="requestDeleteCalendarEvent('${selectedMaster.id}', '${selectedCalOccurrenceDate}')" class="px-3 py-1 rounded-full bg-[#D9825B]/15 text-[#D9825B] text-[11px] font-bold">Delete</button>
+                  </div>
+                ` : `
+                  <div class="flex items-center gap-2">
+                    <span class="text-[11px] font-semibold text-[#78756E]">Slot: ${escapeHTML(selectedCalSlot.dateKey)} · ${formatMinutesToHHMM(selectedCalSlot.minutes)}</span>
+                    <button onclick="openEventEditorModal({ dateKey: '${selectedCalSlot.dateKey}', startMinutes: ${selectedCalSlot.minutes} })" class="px-3 py-1 rounded-full bg-[#142E2B] text-white text-[11px] font-bold">+ Add Here</button>
+                    ${calClipboard ? `
+                      <button onclick="pasteCalendarEventAtSlot()" class="px-3 py-1 rounded-full bg-[#2D5A52] text-white text-[11px] font-bold">Paste "${escapeHTML(calClipboard.event.title.slice(0, 14))}"</button>
+                    ` : ''}
+                  </div>
+                `}
+              </div>
+            ` : ''}
 
             ${calQuickCreateOpen ? `
               <form onsubmit="submitQuickCreateEvent(event)" class="pt-3 border-t border-[#DFDCD5] flex flex-col sm:flex-row gap-2">
@@ -3976,7 +3947,7 @@
     }
 
     // =========================================================================
-    // 7. SCHOOL TIMETABLE VIEW (10-Day Cycle Dec 2026 – Jun 2027, Red Dates Excluded)
+    // 6. SCHOOL TIMETABLE VIEW (10-Day Cycle Dec 2026 – Jun 2027, Red Dates Excluded)
     // =========================================================================
     const SCHOOL_RED_HOLIDAYS = {
       '2026-12-25': 'Christmas Day (Red Holiday)',
@@ -4929,7 +4900,7 @@
     }
 
     // =========================================================================
-    // 8. MONEY VIEW (Weekly Summary Card, Spending, Weekly Bills & Income)
+    // 7. MONEY VIEW (Weekly Summary Card, Spending, Weekly Bills & Income)
     // =========================================================================
     const EXPENSE_CATEGORIES = [
       'Transport',
@@ -5054,7 +5025,7 @@
 
     window.updateWeeklyBudget = function(val) {
       const parsed = parseFloat(val);
-      if (!isNaN(parsed) && parsed > 0) {
+      if (!isNaN(parsed) && parsed >= 0) {
         appState.money.weeklyBudget = parsed;
         persistState();
         renderApp();
@@ -5086,11 +5057,11 @@
     function buildWeeklyReportText() {
       const m = appState.money;
       const weekLabel = m.weekLabel || 'Dec 7 – Dec 13, 2026';
-      const budget = Number(m.weeklyBudget || 450);
+      const budget = Number(m.weeklyBudget || 0);
       const totalSpent = m.expenses.reduce((sum, item) => sum + Number(item.amount || 0), 0);
       const totalIncome = m.income.reduce((sum, item) => sum + Number(item.amount || 0), 0);
       const leftThisWeek = budget - totalSpent;
-      const spentPct = Math.min(100, Math.round((totalSpent / Math.max(1, budget)) * 100));
+      const spentPct = budget > 0 ? Math.min(100, Math.round((totalSpent / budget) * 100)) : 0;
 
       const catTotals = {};
       EXPENSE_CATEGORIES.forEach(c => { catTotals[c] = 0; });
@@ -5100,7 +5071,7 @@
       });
 
       const lines = [
-        `KANSO WEEKLY MONEY REPORT (${weekLabel})`,
+        `GRIFF WEEKLY MONEY REPORT (${weekLabel})`,
         `==================================================`,
         `Weekly Budget:   $${budget.toFixed(2)}`,
         `Total Spent:     $${totalSpent.toFixed(2)} (${spentPct}%)`,
@@ -5122,7 +5093,7 @@
       ];
 
       return {
-        subject: `Kanso Weekly Money Report (${weekLabel})`,
+        subject: `Griff Weekly Money Report (${weekLabel})`,
         body: lines.join('\n')
       };
     }
@@ -5201,9 +5172,9 @@
       const m = appState.money;
       const totalSpent = m.expenses.reduce((sum, item) => sum + Number(item.amount || 0), 0);
       const totalIncome = m.income.reduce((sum, item) => sum + Number(item.amount || 0), 0);
-      const budget = Number(m.weeklyBudget || 450);
+      const budget = Number(m.weeklyBudget || 0);
       const leftThisWeek = budget - totalSpent;
-      const spentPct = Math.min(100, Math.round((totalSpent / Math.max(1, budget)) * 100));
+      const spentPct = budget > 0 ? Math.min(100, Math.round((totalSpent / budget) * 100)) : 0;
       const weekLabel = m.weekLabel || 'Dec 7 – Dec 13, 2026';
 
       const activeCategory = EXPENSE_CATEGORIES.includes(selectedExpenseCategory)
@@ -5396,7 +5367,7 @@
                     </div>
                     <div class="flex items-center gap-2 shrink-0">
                       <span class="text-xs font-extrabold tabular-nums">-$${Number(ex.amount).toLocaleString()}</span>
-                      <button onclick="deleteExpense('${ex.id}')" class="opacity-0 group-hover:opacity-100 text-xs text-[#78756E] hover:text-[#D9825B] px-1">✕</button>
+                      <button onclick="deleteExpense('${ex.id}')" class="opacity-75 lg:opacity-0 lg:group-hover:opacity-100 text-xs text-[#78756E] hover:text-[#D9825B] p-1.5">✕</button>
                     </div>
                   </div>
                 `).join('')}
@@ -5413,7 +5384,9 @@
               </div>
 
               <div class="space-y-2.5">
-                ${m.bills.map(bill => `
+                ${m.bills.length === 0 ? `
+                  <p class="text-xs text-[#78756E] text-center py-6">No weekly bills added yet.</p>
+                ` : m.bills.map(bill => `
                   <div class="group flex items-center justify-between gap-2 p-3 rounded-2xl border border-[#DFDCD5] bg-[#F5F3EF]">
                     <div class="flex items-center gap-2.5 min-w-0">
                       <button
@@ -5431,7 +5404,7 @@
                     </div>
                     <div class="flex items-center gap-1.5 shrink-0">
                       <span class="text-xs font-extrabold tabular-nums">$${Number(bill.amount).toLocaleString()}</span>
-                      <button onclick="deleteMonthlyBill('${bill.id}')" class="opacity-0 group-hover:opacity-100 text-xs text-[#78756E] hover:text-[#D9825B] px-1">✕</button>
+                      <button onclick="deleteMonthlyBill('${bill.id}')" class="opacity-75 lg:opacity-0 lg:group-hover:opacity-100 text-xs text-[#78756E] hover:text-[#D9825B] p-1.5">✕</button>
                     </div>
                   </div>
                 `).join('')}
@@ -5471,7 +5444,9 @@
               </div>
 
               <div class="space-y-2.5">
-                ${m.income.map(inc => `
+                ${m.income.length === 0 ? `
+                  <p class="text-xs text-[#78756E] text-center py-6">No income recorded yet.</p>
+                ` : m.income.map(inc => `
                   <div class="group flex items-center justify-between gap-2 p-3 rounded-2xl border border-[#DFDCD5] bg-[#F5F3EF]">
                     <div class="min-w-0">
                       <p class="text-xs font-bold truncate">${escapeHTML(inc.source)}</p>
@@ -5479,7 +5454,7 @@
                     </div>
                     <div class="flex items-center gap-1.5 shrink-0">
                       <span class="text-xs font-extrabold text-[#2D5A52] tabular-nums">+$${Number(inc.amount).toLocaleString()}</span>
-                      <button onclick="deleteIncomeEntry('${inc.id}')" class="opacity-0 group-hover:opacity-100 text-xs text-[#78756E] hover:text-[#D9825B] px-1">✕</button>
+                      <button onclick="deleteIncomeEntry('${inc.id}')" class="opacity-75 lg:opacity-0 lg:group-hover:opacity-100 text-xs text-[#78756E] hover:text-[#D9825B] p-1.5">✕</button>
                     </div>
                   </div>
                 `).join('')}
@@ -5511,8 +5486,50 @@
     }
 
     // =========================================================================
-    // 9. MASTER RENDER LOOP & INITIALIZATION
+    // 8. MASTER RENDER LOOP, TOUCH SWIPE GESTURES & INITIALIZATION
     // =========================================================================
+    function setupTouchSwipeNavigation() {
+      const mainEl = document.getElementById('appMain');
+      if (!mainEl) return;
+
+      let touchStartX = 0;
+      let touchStartY = 0;
+      let touchBlocked = false;
+
+      mainEl.addEventListener('touchstart', (e) => {
+        if (e.touches.length !== 1) return;
+        const target = e.target;
+        if (calDragState || target.closest('.overflow-x-auto') || target.closest('input, textarea, select')) {
+          touchBlocked = true;
+          return;
+        }
+        touchBlocked = false;
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+      }, { passive: true });
+
+      mainEl.addEventListener('touchend', (e) => {
+        if (touchBlocked || !e.changedTouches || e.changedTouches.length !== 1) return;
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        const dy = e.changedTouches[0].clientY - touchStartY;
+
+        if (Math.abs(dx) < 65 || Math.abs(dx) < Math.abs(dy) * 1.6) return;
+
+        if (appState.activeTab === 'Today') {
+          const nextIdx = dx < 0
+            ? Math.min(6, appState.selectedDayIndex + 1)
+            : Math.max(0, appState.selectedDayIndex - 1);
+          if (nextIdx !== appState.selectedDayIndex) {
+            selectDay(nextIdx);
+          }
+        } else if (appState.activeTab === 'Calendar') {
+          navigateCalendarPeriod(dx < 0 ? 1 : -1);
+        } else if (appState.activeTab === 'School Timetable') {
+          stepTimetableSchoolDay(dx < 0 ? 1 : -1);
+        }
+      }, { passive: true });
+    }
+
     function renderApp() {
       const existingScroller = document.getElementById('calTimeGridScroller');
       if (existingScroller) {
@@ -5553,6 +5570,7 @@
     // Boot application
     applyThemeFromState();
     renderApp();
+    setupTouchSwipeNavigation();
     initStorage();
   </script>
 </body>
